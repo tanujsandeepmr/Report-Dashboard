@@ -1,0 +1,374 @@
+﻿@model ReportsApp.Models.PragatiForm3Model
+@using System.Globalization
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    int year = ViewBag.SelectedYear;
+    int month = ViewBag.SelectedMonth;
+    var startDate = new DateTime(year, month, 1);
+    var endDate = startDate.AddMonths(1).AddDays(-1);
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE STICKY TABLE ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --royal-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --soft-gold: rgba(212, 175, 55, 0.15);
+        --bg-light: #f8fafc;
+        --border-color: #e2e8f0;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .main-container {
+        padding: 15px 25px;
+    }
+
+    /* Action Bar Branding */
+    .action-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        gap: 15px;
+        padding: 10px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(10, 37, 81, 0.05);
+    }
+
+    /* Scroll Wrapper Refinement */
+    .scroll-wrapper {
+        overflow: auto;
+        max-height: 82vh;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(10, 37, 81, 0.08);
+        background: #fff;
+    }
+
+    table#form3Table {
+        min-width: 2500px;
+        font-size: 12.5px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    /* General Header Sticky Logic */
+    #form3Table thead tr th {
+        position: sticky;
+        z-index: 5;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        padding: 12px 8px;
+        vertical-align: middle;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Row 1: Top Midnight Row (Tier 1) */
+    #form3Table thead tr:nth-child(1) th {
+        top: 0;
+        z-index: 10;
+        background: var(--primary-blue) !important;
+        color: #ffffff;
+        font-weight: 800;
+        border-bottom: 2px solid var(--accent-gold) !important;
+    }
+
+    /* Row 2: Middle Royal Blue Row (Tier 2) */
+    #form3Table thead tr:nth-child(2) th {
+        top: 45px;
+        z-index: 9;
+        background: var(--royal-blue) !important;
+        color: #ffffff;
+        font-weight: 700;
+        border-bottom: 1px solid rgba(255,255,255,0.2) !important;
+    }
+
+    /* Row 3: Bottom Gold-Tinted Row (A1, B1...) (Tier 3) */
+    #form3Table thead tr:nth-child(3) th {
+        top: 90px; /* Adjusted based on padding */
+        z-index: 8;
+        background: #f1f5f9 !important;
+        color: var(--primary-blue);
+        font-weight: 800;
+        border-bottom: 2px solid var(--border-color) !important;
+    }
+
+    /* Sticky Left Columns (Branded Grey) */
+    .sticky-col {
+        position: sticky;
+        left: 0;
+        background: #f8fafc !important;
+        z-index: 11 !important;
+        font-weight: 700;
+        color: var(--primary-blue);
+        border-right: 2px solid var(--accent-gold) !important;
+    }
+
+    /* Body cell styling for Sticky Columns */
+    tbody td.sticky-col {
+        background: #ffffff !important;
+        z-index: 4;
+        border-right: 2px solid var(--accent-gold) !important;
+    }
+
+    /* Body Cell Styling */
+    #form3Table tbody td {
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        color: #334155;
+    }
+
+    /* Hover effect for large data navigation */
+    #form3Table tbody tr:hover td {
+        background-color: var(--hover-bg) !important;
+        color: #000;
+    }
+
+    /* Form Labels & Badges */
+    .form-label {
+        margin-bottom: 4px;
+        font-weight: 800;
+        font-size: 11px;
+        color: var(--primary-blue);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .period-badge {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--primary-blue);
+        background: var(--soft-gold);
+        padding: 6px 15px;
+        border-radius: 8px;
+        border: 1px solid var(--accent-gold);
+    }
+
+    /* Custom Scrollbar for Premium Feel */
+    .scroll-wrapper::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    .scroll-wrapper::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .scroll-wrapper::-webkit-scrollbar-thumb {
+        background: var(--primary-blue);
+        border-radius: 5px;
+    }
+
+        .scroll-wrapper::-webkit-scrollbar-thumb:hover {
+            background: var(--royal-blue);
+        }
+</style>
+
+<div class="main-container">
+    <div class="action-bar">
+        <form asp-action="Index" method="post" class="d-flex align-items-end gap-2">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label text-uppercase">Year</label>
+                <input type="number" name="year" value="@year" class="form-control form-control-sm" style="width: 80px;" />
+            </div>
+            <div>
+                <label class="form-label text-uppercase">Month</label>
+                <select name="month" class="form-select form-select-sm" style="width: 120px;">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(month == m ? "selected" : null)">
+                            @CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                        </option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm px-3">Generate</button>
+            <div class="period-badge ms-3 border-start ps-3">
+                <i class="bi bi-calendar3 me-1"></i> <strong>PRAGATI FORM - 3:</strong> @startDate.ToString("dd-MMM-yyyy") to @endDate.ToString("dd-MMM-yyyy")
+            </div>
+        </form>
+
+        <div class="d-flex gap-2">
+            <button id="copyTable" class="btn btn-outline-dark btn-sm"><i class="bi bi-clipboard"></i> Copy</button>
+            <button id="exportExcel" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+        </div>
+    </div>
+
+    <div class="scroll-wrapper">
+        <table id="form3Table" class="table table-bordered table-striped text-center align-middle">
+            <thead>
+                <tr>
+                    <th rowspan="3" class="sticky-col">S.No.</th>
+                    <th rowspan="3" class="sticky-col" style="left: 55px; border-right: 2px solid #0d6efd !important;">STATES/UTs</th>
+                    <th rowspan="3">Is GD being<br>recorded online<br>in CCTNS?</th>
+                    <th colspan="2">IIF-1 (FIRST INFORMATION REPORT)</th>
+                    <th colspan="2">IIF-2 (CRIME DETAILS FORM)</th>
+                    <th colspan="3">IIF-3 (ARREST / COURT SURRENDER FORM)</th>
+                    <th colspan="2">IIF-4 (PROPERTY SEARCH & SEIZURE FORM)</th>
+                    <th colspan="2">IIF-5 (FINAL FORM / REPORT)</th>
+                    <th colspan="2">IIF-6 (COURT DISPOSAL FORM)</th>
+                    <th colspan="2">IIF-7 (RESULT OF APPEAL FORM)</th>
+                    <th colspan="3">IIF-8 (Missing Person Registration)</th>
+                    <th colspan="2">IIF-9 (Unidentified Person Registration)</th>
+                    <th colspan="3">IIF-10 (Registration of Unidentified Dead Body)</th>
+                    <th colspan="2">IIF-11 (Registration of Unnatural Death)</th>
+                    <th colspan="2">OCIS-1 (Gang Profile Form)</th>
+                    <th colspan="2">OCIS-2 (Gang/Organization Criminal Activity Details)</th>
+                    <th colspan="2">OCIS-3 (Member Details Form)</th>
+                    <th colspan="2">Unclaimed / Abandoned Property</th>
+                    <th colspan="2">Preventive Action Registration</th>
+                </tr>
+                <tr>
+                    <th>Total no. of FIRs registered all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of photos of arrested persons uploaded in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of photos of missing persons uploaded in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of photos of dead bodies uploaded in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                    <th>Total no. of Forms filled in all Police Stations</th>
+                    <th>Total no. of FIRs entered in CAS</th>
+                </tr>
+                <tr>
+                    <th>A1</th>
+                    <th>B1</th>
+                    <th>A2</th>
+                    <th>B2</th>
+                    <th>A3</th>
+                    <th>B3</th>
+                    <th>C3</th>
+                    <th>A4</th>
+                    <th>B4</th>
+                    <th>A5</th>
+                    <th>B5</th>
+                    <th>A6</th>
+                    <th>B6</th>
+                    <th>A7</th>
+                    <th>B7</th>
+                    <th>A8</th>
+                    <th>B8</th>
+                    <th>C8</th>
+                    <th>A9</th>
+                    <th>B9</th>
+                    <th>A10</th>
+                    <th>B10</th>
+                    <th>C10</th>
+                    <th>A11</th>
+                    <th>B11</th>
+                    <th>A12</th>
+                    <th>B12</th>
+                    <th>A13</th>
+                    <th>B13</th>
+                    <th>A14</th>
+                    <th>B14</th>
+                    <th>A15</th>
+                    <th>B15</th>
+                    <th>A16</th>
+                    <th>B16</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="sticky-col">1</td>
+                    <td class="sticky-col fw-bold" style="left: 55px; border-right: 2px solid #0d6efd !important;">Puducherry</td>
+                    <td>Yes</td>
+                    <td>@Model.TotalFIRRegistered</td>
+                    <td>@Model.TotalFIREnteredInCAS</td>
+                    @* ... (Other data cells remain exactly the same as your source) ... *@
+                    <td>@Model.TotalCrimeFormsFilled</td>
+                    <td>@Model.TotalCrimeFormsEnteredCAS</td>
+                    <td>@Model.TotalArrestFormsFilled</td>
+                    <td>@Model.TotalArrestFormsEnteredCAS</td>
+                    <td>@Model.TotalArrestPhotosUploaded</td>
+                    <td>@Model.TotalCasePropertyFormsFilled</td>
+                    <td>@Model.TotalCasePropertyFormsEnteredCAS</td>
+                    <td>@Model.TotalFinalReportFormsFilled</td>
+                    <td>@Model.TotalFinalReportFormsEnteredCAS</td>
+                    <td>@Model.TotalCourtDisposalFormsFilled</td>
+                    <td>@Model.TotalCourtDisposalFormsEnteredCAS</td>
+                    <td>@Model.TotalResultOfAppealFormsFilled</td>
+                    <td>@Model.TotalResultOfAppealFormsEnteredCAS</td>
+                    <td>@Model.TotalMissingPersonFormsFilled</td>
+                    <td>@Model.TotalMissingPersonFormsEnteredCAS</td>
+                    <td>@Model.TotalMissingPersonPhotosUploaded</td>
+                    <td>@Model.TotalUnidentifiedPersonFormsFilled</td>
+                    <td>@Model.TotalUnidentifiedPersonFormsEnteredCAS</td>
+                    <td>@Model.TotalUnidentifiedDeadBodyFormsFilled</td>
+                    <td>@Model.TotalUnidentifiedDeadBodyFormsEnteredCAS</td>
+                    <td>@Model.TotalUnidentifiedDeadBodyPhotosUploaded</td>
+                    <td>@Model.TotalUnnaturalDeathFormsFilled</td>
+                    <td>@Model.TotalUnnaturalDeathFormsEnteredCAS</td>
+                    <td>@Model.TotalGangProfileFormsFilled</td>
+                    <td>@Model.TotalGangProfileFormsEnteredCAS</td>
+                    <td>@Model.TotalGangActivityFormsFilled</td>
+                    <td>@Model.TotalGangActivityFormsEnteredCAS</td>
+                    <td>@Model.TotalMemberDetailsFormsFilled</td>
+                    <td>@Model.TotalMemberDetailsFormsEnteredCAS</td>
+                    <td>@Model.TotalUnclaimedPropertyFormsFilled</td>
+                    <td>@Model.TotalUnclaimedPropertyFormsEnteredCAS</td>
+                    <td>@Model.TotalPreventiveActionFormsFilled</td>
+                    <td>@Model.TotalPreventiveActionFormsEnteredCAS</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    document.getElementById('exportExcel').addEventListener('click', function () {
+        var wb = XLSX.utils.book_new();
+        var ws = XLSX.utils.table_to_sheet(document.getElementById('form3Table'));
+        XLSX.utils.book_append_sheet(wb, ws, "Form3");
+        XLSX.writeFile(wb, "Form3_Report.xlsx");
+    });
+
+    document.getElementById('copyTable').addEventListener('click', function () {
+        var table = document.getElementById('form3Table');
+        var range = document.createRange();
+        range.selectNode(table);
+        window.getSelection().removeAllRanges();
+        window.getSelection().addRange(range);
+        document.execCommand('copy');
+        alert('Table copied!');
+    });
+</script>

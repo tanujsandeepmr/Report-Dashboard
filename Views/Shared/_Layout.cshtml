@@ -1,0 +1,122 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - CCTNS Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css" rel="stylesheet" />
+    <link href="https://cdn.datatables.net/buttons/2.4.1/css/buttons.dataTables.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+
+    <style>
+        body {
+            background-color: #f8f9fa;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            background-color: #0d6efd;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+            .sidebar h4 {
+                text-align: center;
+                padding: 1rem;
+                border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+                margin-bottom: 0;
+            }
+
+            .sidebar a {
+                color: white;
+                padding: 0.8rem 1.2rem;
+                display: block;
+                text-decoration: none;
+                font-weight: 500;
+                border-left: 4px solid transparent;
+            }
+
+                .sidebar a:hover, .sidebar a.active {
+                    background-color: rgba(255, 255, 255, 0.1);
+                    border-left-color: #ffc107;
+                }
+
+        .content {
+            margin-left: 250px;
+            padding: 2rem;
+        }
+
+        .navbar {
+            background-color: #0b5ed7;
+        }
+
+        .navbar-brand {
+            color: white !important;
+            font-weight: 600;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar">
+        <h4><i class="bi bi-grid"></i> CCTNS Dashboard</h4>
+        <a href="/Home/Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+            <i class="bi bi-speedometer2"></i> Dashboard
+        </a>
+        <a href="/NCLReport/Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "NCLReport" ? "active" : "")">
+            <i class="bi bi-bar-chart-line"></i> NCL Report
+        </a>
+        <a href="/Report60Days/Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Report60Days" ? "active" : "")">
+            <i class="bi bi-calendar-check"></i> 60 Days Report
+        </a>
+        <a href="/Report90Days/Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Report90Days" ? "active" : "")">
+            <i class="bi bi-calendar3"></i> 90 Days Report
+        </a>
+        <a href="/Login/Logout" class="mt-auto text-warning">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+
+    <!-- Main Content -->
+    <div class="content">
+        <nav class="navbar navbar-expand-lg navbar-dark shadow-sm mb-4">
+            <div class="container-fluid">
+                <a class="navbar-brand" href="#">CCTNS Dashboard</a>
+            </div>
+        </nav>
+
+        <main>
+            @RenderBody()
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.print.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

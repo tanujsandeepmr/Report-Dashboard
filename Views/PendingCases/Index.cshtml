@@ -1,0 +1,298 @@
+﻿@model List<ReportsApp.Models.PendingCasesModel>
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var selectedFromDate = ViewBag.FromDate;
+    var selectedToDate = ViewBag.ToDate;
+}
+
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE THEME ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --active-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --soft-gold: rgba(212, 175, 55, 0.15);
+        --slate-600: #475569;
+        --bg-light: #f8fafc;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    /* Header & Filter Drawer Upgrade */
+    .report-header {
+        background: #fff;
+        padding: 15px 25px;
+        border-bottom: 2px solid var(--accent-gold); /* Signature Gold Border */
+        box-shadow: 0 4px 12px rgba(10, 37, 81, 0.05);
+    }
+
+    .filter-drawer {
+        display: none; /* Toggled by JS */
+        background: #ffffff;
+        border-bottom: 4px solid var(--primary-blue);
+        padding: 25px;
+        box-shadow: 0 15px 35px rgba(10, 37, 81, 0.12);
+        border-radius: 0 0 16px 16px;
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+    }
+
+    /* Table Styling (Midnight Gradient) */
+    .table-report thead th {
+        background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+        color: white !important;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        padding: 15px 10px !important;
+        box-shadow: inset 0 -2px 0 var(--accent-gold);
+    }
+
+    .table-report tbody td {
+        font-size: 13.5px;
+        vertical-align: middle;
+        text-align: center;
+        color: var(--slate-600);
+        border-bottom: 1px solid #f1f5f9;
+        padding: 12px 10px !important;
+    }
+
+    /* District Link (Executive Accent) */
+    .district-link {
+        font-weight: 800;
+        color: var(--primary-blue);
+        text-decoration: none;
+        padding: 4px 12px;
+        background: var(--soft-gold);
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        display: inline-block;
+    }
+
+        .district-link:hover {
+            background: var(--primary-blue);
+            color: var(--accent-gold);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(10, 37, 81, 0.2);
+        }
+
+    .card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(10, 37, 81, 0.04);
+        background: #fff;
+    }
+
+    /* DataTables Button Injection (Modern Styling) */
+    #buttonContainer .dt-buttons {
+        margin-bottom: 0;
+    }
+
+    #buttonContainer .btn {
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        margin-left: 8px;
+        border-radius: 8px !important;
+        padding: 8px 18px !important;
+        border: 1px solid var(--accent-gold) !important;
+        background: var(--primary-blue) !important;
+        color: var(--accent-gold) !important;
+        transition: all 0.3s ease;
+    }
+
+        #buttonContainer .btn:hover {
+            background: var(--active-blue) !important;
+            color: #fff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(10, 37, 81, 0.2);
+        }
+
+    /* Label Styling within Filter Drawer */
+    .filter-drawer label {
+        font-weight: 700;
+        color: var(--primary-blue);
+        font-size: 12px;
+        text-transform: uppercase;
+        margin-bottom: 8px;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="report-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0 fw-bold text-dark text-uppercase">PENDING CASES REPORT</h5>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div id="buttonContainer"></div>
+            <button class="btn btn-primary btn-sm fw-bold shadow-sm" onclick="toggleFilters()">
+                <i class="bi bi-filter me-1"></i> FILTERS
+            </button>
+        </div>
+    </div>
+
+    <div id="filterDrawer" class="filter-drawer">
+        <form method="post" asp-action="Index">
+            @Html.AntiForgeryToken()
+            <div class="row g-3 align-items-end justify-content-center">
+                <div class="col-md-2">
+                    <label class="small fw-bold text-muted mb-1">Act Type</label>
+                    <select name="actType" class="form-select form-select-sm">
+                        <option value="ALL" selected="@("ALL" == ViewBag.ActType)">ALL</option>
+                        <option value="BNS" selected="@("BNS" == ViewBag.ActType)">BNS</option>
+                        <option value="POCSO" selected="@("POCSO" == ViewBag.ActType)">POCSO</option>
+                        <option value="BNSS" selected="@("BNSS" == ViewBag.ActType)">BNSS</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="small fw-bold text-muted mb-1">From Date</label>
+                    <input type="date" name="fromDate" class="form-control form-control-sm" value="@selectedFromDate" />
+                </div>
+                <div class="col-md-2">
+                    <label class="small fw-bold text-muted mb-1">To Date</label>
+                    <input type="date" name="toDate" class="form-control form-control-sm" value="@selectedToDate" />
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">GENERATE</button>
+                    <button type="button" class="btn btn-light btn-sm border" onclick="toggleFilters()">CANCEL</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="px-3 mt-3">
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="card mb-4">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-report table-hover table-bordered mb-0" id="pendingTable">
+                            <thead>
+                                <tr>
+                                    <th>District</th>
+                                    <th>1–15 Days</th>
+                                    <th>16–30 Days</th>
+                                    <th>31–45 Days</th>
+                                    <th>46–60 Days</th>
+                                    <th>61–90 Days</th>
+                                    <th>91–120 Days</th>
+                                    <th>121–150 Days</th>
+                                    <th>151–180 Days</th>
+                                    <th>>180 Days</th>
+                                    <th class="bg-primary text-white">Total Pending</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a class="district-link" href="@Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 0, toDay = 9999, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })">
+                                                @row.District
+                                            </a>
+                                        </td>
+                                        <td>@(row.Days1_15 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 1, toDay = 15, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days1_15}</a>") : Html.Raw("0"))</td>
+                                        <td>@(row.Days16_30 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 16, toDay = 30, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days16_30}</a>") : Html.Raw("0"))</td>
+                                        <td>@(row.Days31_45 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 31, toDay = 45, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days31_45}</a>") : Html.Raw("0"))</td>
+                                        <td>@(row.Days46_60 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 46, toDay = 60, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days46_60}</a>") : Html.Raw("0"))</td>
+                                        <td>@(row.Days61_90 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 61, toDay = 90, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days61_90}</a>") : Html.Raw("0"))</td>
+                                        <td>@(row.Days91_120 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 91, toDay = 120, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days91_120}</a>") : Html.Raw("0"))</td>
+                                        <td>@(row.Days121_150 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 121, toDay = 150, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days121_150}</a>") : Html.Raw("0"))</td>
+                                        <td>@(row.Days151_180 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 151, toDay = 180, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-decoration-none'>{row.Days151_180}</a>") : Html.Raw("0"))</td>
+                                        <td class="@(row.DaysMore180 > 0 ? "text-danger fw-bold" : "")">
+                                            @(row.DaysMore180 > 0 ? Html.Raw($"<a href='{Url.Action("Details", "PendingCases", new { district = row.District, fromDay = 181, toDay = 9999, fromDate = ViewBag.FromDate, toDate = ViewBag.ToDate, actType = ViewBag.ActType })}' class='text-danger'>{row.DaysMore180}</a>") : Html.Raw("0"))
+                                        </td>
+                                        <td class="bg-light fw-bold text-primary">@row.TotalPending</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 fw-bold text-primary"><i class="bi bi-bar-chart-fill me-2"></i>Pending Cases Age Analysis</h6>
+                </div>
+                <div class="card-body">
+                    <div style="height: 400px; width: 100%;">
+                        <canvas id="pendingChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center shadow-sm">
+                <i class="bi bi-info-circle me-2"></i> No pending cases found. Please adjust filters and click <b>Generate</b>.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.bootstrap5.min.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        function toggleFilters() {
+            $('#filterDrawer').slideToggle('fast');
+        }
+
+        $(document).ready(function () {
+            var table = $('#pendingTable').DataTable({
+                dom: 'Bfrtip',
+                pageLength: 25,
+                buttons: [
+                    { extend: 'excelHtml5', className: 'btn btn-outline-success btn-sm', title: 'PendingCasesReport' },
+                    { extend: 'pdfHtml5', className: 'btn btn-outline-danger btn-sm', orientation: 'landscape', title: 'Pending Cases Report' }
+                ]
+            });
+
+            table.buttons().container().appendTo('#buttonContainer');
+
+            @if (Model != null && Model.Count > 0)
+            {
+                    <text>
+                    var ctx = document.getElementById('pendingChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: @Html.Raw(Json.Serialize(Model.Select(m => m.District))),
+                            datasets: [
+                                { label: '1-30 Days', data: @Html.Raw(Json.Serialize(Model.Select(m => m.Days1_15 + m.Days16_30))), backgroundColor: '#4e73df' },
+                                { label: '31-90 Days', data: @Html.Raw(Json.Serialize(Model.Select(m => m.Days31_45 + m.Days46_60 + m.Days61_90))), backgroundColor: '#f6c23e' },
+                                { label: '>90 Days', data: @Html.Raw(Json.Serialize(Model.Select(m => m.Days91_120 + m.Days121_150 + m.Days151_180 + m.DaysMore180))), backgroundColor: '#e74a3b' }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: { x: { stacked: true }, y: { stacked: true, beginAtZero: true } }
+                        }
+                    });
+                    </text>
+            }
+        });
+    </script>
+}

@@ -1,0 +1,466 @@
+﻿@model List<ReportsApp.Models.HomeModel>
+@removeTagHelper "Microsoft.AspNetCore.Mvc.TagHelpers.OptionTagHelper, Microsoft.AspNetCore.Mvc.TagHelpers"
+
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var selectedFilter = ViewBag.Filter as string ?? "Yearly";
+}
+
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE THEME ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --active-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --soft-gold: rgba(212, 175, 55, 0.12);
+        --text-slate: #334155;
+    }
+
+    .dashboard-wrapper {
+        padding: 5px 25px 25px 25px !important;
+        background-color: #f1f5f9;
+        min-height: 100vh;
+    }
+
+    /* FILTERS TOGGLE UI */
+    .btn-filter-toggle {
+        border: 1px solid var(--accent-gold) !important;
+        color: var(--primary-blue) !important;
+        background: #fff;
+        font-weight: 800;
+        border-radius: 10px;
+        height: 40px;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        box-shadow: 0 4px 6px rgba(10, 37, 81, 0.05);
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+        .btn-filter-toggle:hover {
+            background: var(--primary-blue);
+            color: var(--accent-gold) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(10, 37, 81, 0.15);
+        }
+
+    /* COMPACT FILTER PANEL */
+    #filterPanel {
+        background: #fff;
+        border-radius: 16px;
+        border-top: 5px solid var(--accent-gold);
+        margin-bottom: 10px;
+        margin-top: -5px;
+        box-shadow: 0 15px 35px rgba(10, 37, 81, 0.08);
+        border-left: 1px solid #e2e8f0;
+        border-right: 1px solid #e2e8f0;
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .header-container-compact {
+        margin-bottom: 0.5rem !important;
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .filter-body {
+        padding: 20px 25px;
+    }
+
+    .form-label-custom {
+        font-size: 11px;
+        font-weight: 800;
+        margin-bottom: 8px;
+        color: var(--text-slate);
+        display: block;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+    }
+
+    .form-control-sm, .form-select-sm {
+        height: 40px;
+        font-size: 13.5px;
+        border-radius: 10px;
+        border: 2px solid #f1f5f9;
+        background-color: #f8fafc;
+        transition: all 0.2s ease;
+        color: var(--primary-blue);
+        font-weight: 600;
+    }
+
+        .form-control-sm:focus, .form-select-sm:focus {
+            border-color: var(--accent-gold);
+            background-color: #fff;
+            box-shadow: 0 0 0 4px var(--soft-gold);
+            outline: none;
+        }
+
+    .btn-generate {
+        background: var(--primary-blue) !important;
+        border: 1px solid var(--accent-gold) !important;
+        color: var(--accent-gold) !important;
+        font-weight: 800;
+        height: 40px;
+        font-size: 12px;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        width: 100%;
+    }
+
+        .btn-generate:hover {
+            background: var(--active-blue) !important;
+            color: #fff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(10, 37, 81, 0.25);
+        }
+
+    .data-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.04);
+        margin-bottom: 20px;
+        overflow: hidden;
+        border: 1px solid #e2e8f0;
+    }
+
+    .card-title-custom {
+        padding: 15px 25px;
+        font-size: 13px;
+        font-weight: 800;
+        background: #fff;
+        border-bottom: 2px solid #f1f5f9;
+        color: var(--primary-blue);
+        text-transform: uppercase;
+        letter-spacing: 1.2px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+        .card-title-custom::before {
+            content: "";
+            width: 4px;
+            height: 18px;
+            background: var(--accent-gold);
+            margin-right: 12px;
+            border-radius: 10px;
+            display: inline-block;
+            vertical-align: middle;
+        }
+
+    .table-responsive-scroll {
+        max-height: 550px;
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent-gold) #f1f5f9;
+    }
+
+    .bg-soft-primary {
+        background-color: var(--soft-gold) !important;
+        color: var(--primary-blue) !important;
+        border: 1px solid rgba(212, 175, 55, 0.3);
+        font-weight: 800;
+        border-radius: 8px;
+        padding: 5px 12px;
+    }
+
+    /* EXPORT BUTTONS ROW ALIGNMENT */
+    #tableButtons {
+        display: flex !important;
+        flex-direction: row !important; /* Forces horizontal layout */
+        gap: 10px;
+    }
+
+    .dt-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .dt-button {
+        background: none !important;
+        border: none !important;
+        padding: 0 !important;
+        margin: 0 !important;
+    }
+
+    .chart-container-premium {
+        padding: 25px;
+        background: #fff;
+        border-radius: 0 0 16px 16px;
+    }
+    /* Fixed Chart Wrapper for Scrollability */
+    .chart-scroll-wrapper {
+        width: 100%;
+        overflow-x: auto; /* Allows horizontal scrolling */
+        scrollbar-width: thin;
+        scrollbar-color: var(--accent-gold) #f1f5f9;
+    }
+
+    .chart-inner-container {
+        /* We force a minimum width so labels never overlap */
+        min-width: 2000px;
+        height: 400px;
+    }
+</style>
+
+<div class="dashboard-wrapper">
+    <div class="header-container-compact">
+        <div class="d-flex gap-2 align-items-center">
+            <div id="tableButtons"></div>
+
+            <button class="btn btn-filter-toggle px-4"
+                    type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#filterBox"
+                    onclick="toggleFilterPanel()">
+                <i class="bi bi-funnel-fill me-2" style="color: var(--accent-gold);"></i> FILTERS
+            </button>
+        </div>
+    </div>
+
+    <form asp-action="Index" method="get">
+        <div id="filterPanel" style="display:@(Model == null || Model.Count == 0 ? "block" : "none")">
+            <div class="filter-body">
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-md-2">
+                        <label class="form-label-custom">Period Type</label>
+                        <select id="filterType" name="filter" class="form-select form-select-sm fw-bold">
+                            <option value="Yearly" selected="@(selectedFilter == "Yearly")">Yearly View</option>
+                            <option value="Monthly" selected="@(selectedFilter == "Monthly")">Monthly View</option>
+                            <option value="Weekly" selected="@(selectedFilter == "Weekly")">Weekly View</option>
+                            <option value="Custom" selected="@(selectedFilter == "Custom")">Custom Range</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-5 border-start ps-3">
+                        <div id="section-Yearly" class="filter-section">
+                            <label class="form-label-custom">Year Range</label>
+                            <div class="d-flex gap-2">
+                                <input type="number" name="fromYear" value="@ViewBag.FromYear" class="form-control form-control-sm" placeholder="From" />
+                                <input type="number" name="toYear" value="@ViewBag.ToYear" class="form-control form-control-sm" placeholder="To" />
+                            </div>
+                        </div>
+
+                        <div id="section-Monthly" class="filter-section" style="display:none">
+                            <label class="form-label-custom">Month Selection</label>
+                            <div class="d-flex gap-1">
+                                <input type="number" name="monthlyYear" value="@ViewBag.MonthlyYear" class="form-control form-control-sm" style="width:85px" placeholder="Year" />
+                                <select name="fromMonth" class="form-select form-select-sm">
+                                    @for (int m = 1; m <= 12; m++)
+                                    {
+                                        <option value="@m">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option>
+                                    }
+                                </select>
+                                <select name="toMonth" class="form-select form-select-sm">
+                                    @for (int m = 1; m <= 12; m++)
+                                    {
+                                        <option value="@m">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option>
+                                    }
+                                </select>
+                            </div>
+                        </div>
+
+                        <div id="section-Weekly" class="filter-section" style="display:none">
+                            <label class="form-label-custom">Weekly View</label>
+                            <div class="d-flex gap-1">
+                                <input type="number" name="weeklyYear" value="@ViewBag.WeeklyYear" class="form-control form-control-sm" style="width:85px" placeholder="Year" />
+                                <select name="weeklyMonth" class="form-select form-select-sm">
+                                    @for (int m = 1; m <= 12; m++)
+                                    {
+                                        <option value="@m">@System.Globalization.CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)</option>
+                                    }
+                                </select>
+                                <select name="fromWeek" class="form-select form-select-sm"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option></select>
+                                <select name="toWeek" class="form-select form-select-sm"><option value="1">Week 1</option><option value="2">Week 2</option><option value="3">Week 3</option><option value="4">Week 4</option><option value="5">Week 5</option></select>
+                            </div>
+                        </div>
+
+                        <div id="section-Custom" class="filter-section" style="display:none">
+                            <label class="form-label-custom">Date Selection</label>
+                            <div class="d-flex gap-2">
+                                <input type="date" name="customFromDate" class="form-control form-control-sm" />
+                                <input type="date" name="customToDate" class="form-control form-control-sm" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-3 border-start ps-3">
+                        <label class="form-label-custom">Police Station Unit</label>
+                        <select name="policeStation" class="form-select form-select-sm fw-bold">
+                            @foreach (var ps in ViewBag.PoliceStations as List<string>)
+                            {
+                                <option value="@ps" selected="@(ViewBag.SelectedPoliceStation == ps)">@ps</option>
+                            }
+                        </select>
+                    </div>
+
+                    <div class="col-md-2">
+                        <button type="submit" class="btn btn-generate w-100 shadow-sm">
+                            <i class="bi bi-arrow-repeat"></i> FETCH RECORDS
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="data-card">
+            <div class="card-title-custom d-flex align-items-center justify-content-between px-3">
+
+              @*   <div style="flex: 1; text-align: left;">
+                    <small class="fw-normal" style="text-transform:none; color:#64748b; font-size:11px; letter-spacing: 0;">
+                        (Last DB Sync: <b class="text-dark">@ViewBag.LastBackup</b>)
+                    </small>
+                </div> *@
+
+                <div style="flex: 1; text-align: left;">
+                    <small class="fw-normal" style="text-transform:none; color:#64748b; font-size:11px; letter-spacing: 0;">
+                        (Data Available Upto: <b class="text-dark">@ViewBag.LastBackup</b>)
+                    </small>
+                </div>
+
+                <div class="text-center" style="flex: 1; white-space: nowrap;">
+                    <i class="bi bi-grid-3x3-gap-fill me-2" style="color: var(--accent-gold);"></i>
+                    <span style="font-weight: 800;">Unit-wise Records</span>
+                </div>
+
+                <div style="flex: 1; text-align: right;">
+                    <span class="badge bg-soft-primary px-3">@Model.Count Results Found</span>
+                </div>
+
+            </div>
+
+            <div class="table-responsive-scroll">
+                <partial name="_ReportTablePartial" model="Model" />
+            </div>
+        </div>
+
+        <div class="data-card chart-container-premium">
+            <div class="card-title-custom text-center mb-4 bg-white border-0">Performance Trend Analysis</div>
+            <div class="chart-scroll-wrapper">
+                <div class="chart-inner-container">
+                    <canvas id="reportChart"></canvas>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="text-center py-5 bg-white rounded-4 shadow-sm mt-3 border" style="border-top: 4px solid var(--accent-gold) !important;">
+            <i class="bi bi-clipboard2-data-fill display-4" style="color: #e2e8f0;"></i>
+            <h5 class="fw-bold mt-3" style="color: var(--primary-navy);">Analytics Ready</h5>
+            <p class="small text-secondary">Please configure the filters and click <b>Fetch Records</b> to generate the dashboard view.</p>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.53/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            if ($('#mainReportTable').length > 0) {
+                var table = $('#mainReportTable').DataTable({
+                    "dom": 'Bfrtip',
+                    "paging": false,
+                    "searching": false,
+                    "info": false,
+                    "buttons": [
+                        {
+                            extend: 'excelHtml5',
+                            text: '<i class="bi bi-file-earmark-excel-fill" style="color: var(--accent-gold);"></i> EXCEL',
+                            className: 'btn btn-filter-toggle',
+                            title: 'CCTNS_Dashboard_Report'
+                        },
+                        {
+                            extend: 'pdfHtml5',
+                            text: '<i class="bi bi-file-earmark-pdf-fill" style="color: var(--accent-gold);"></i> PDF',
+                            className: 'btn btn-filter-toggle',
+                            title: 'CCTNS_Dashboard_Report',
+                            orientation: 'landscape',
+                            pageSize: 'A3'
+                        }
+                    ]
+                });
+                table.buttons().container().appendTo('#tableButtons');
+                $('.dataTables_filter').hide();
+            }
+        });
+
+        function toggleFilterPanel() {
+            const p = document.getElementById('filterPanel');
+            p.style.display = (p.style.display === 'none' || p.style.display === '') ? 'block' : 'none';
+        }
+
+        function syncFilterUI() {
+            const val = document.getElementById('filterType').value;
+            document.querySelectorAll('.filter-section').forEach(el => { el.style.display = 'none'; });
+            const target = document.getElementById('section-' + val);
+            if (target) target.style.display = 'block';
+        }
+
+        document.getElementById('filterType').addEventListener('change', syncFilterUI);
+        document.addEventListener('DOMContentLoaded', syncFilterUI);
+
+        // --- CHART INITIALIZATION ---
+        const ctx = document.getElementById('reportChart');
+        if (ctx) {
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: @Html.Raw(ViewBag.ChartLabels ?? "[]"),
+                    datasets: [
+                        { label: 'IIF1 FIR', data: @Html.Raw(ViewBag.IIF1Data ?? "[]"), backgroundColor: '#1e293b', borderRadius: 4 },
+                        { label: 'IIF2 Crime', data: @Html.Raw(ViewBag.IIF2Data ?? "[]"), backgroundColor: '#d4af37', borderRadius: 4 },
+                        { label: 'IIF3 Arrest', data: @Html.Raw(ViewBag.IIF3Data ?? "[]"), backgroundColor: '#334155', borderRadius: 4 },
+                        { label: 'IIF4 Property', data: @Html.Raw(ViewBag.IIF4Data ?? "[]"), backgroundColor: '#94a3b8', borderRadius: 4 },
+                        { label: 'IIF5 Final', data: @Html.Raw(ViewBag.IIF5Data ?? "[]"), backgroundColor: '#cbd5e1', borderRadius: 4 },
+                        { label: '60D Cases', data: @Html.Raw(ViewBag.Cases60Data ?? "[]"), backgroundColor: '#f1f5f9', borderColor: '#cbd5e1', borderWidth: 1, borderRadius: 4 }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: { usePointStyle: true, padding: 25, font: { weight: '600', size: 12 } }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                font: { weight: '600', size: 10 },
+                                autoSkip: false, // Shows all station names
+                                maxRotation: 45,
+                                minRotation: 45
+                            }
+                        },
+                        y: {
+                            beginAtZero: true,
+                            grid: { color: '#f1f5f9' }
+                        }
+                    }
+                }
+            });
+        }
+    </script>
+}
+}

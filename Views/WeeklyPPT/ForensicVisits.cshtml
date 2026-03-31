@@ -1,0 +1,267 @@
+﻿@model List<ReportsApp.Models.ForensicVisitModel>
+
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE UI ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --royal-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --bg-light: #f1f5f9;
+        --border-color: #e2e8f0;
+    }
+
+    .dashboard-container {
+        padding: 25px;
+        background-color: var(--bg-light);
+        min-height: 100vh;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .page-title {
+        font-weight: 800;
+        color: var(--primary-blue);
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        margin-bottom: 25px;
+        border-left: 5px solid var(--accent-gold);
+        padding-left: 15px;
+    }
+
+    .filter-card {
+        background: #fff;
+        border: 1px solid var(--border-color);
+        border-top: 4px solid var(--accent-gold);
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 10px 25px rgba(10, 37, 81, 0.06);
+        margin-bottom: 25px;
+    }
+
+    .btn-generate {
+        background: var(--primary-blue) !important;
+        color: var(--accent-gold) !important;
+        border: 1px solid var(--accent-gold) !important;
+        font-weight: 800;
+        height: 38px;
+        border-radius: 8px;
+    }
+
+    /* 🔴 THE FIX: Ensure the card and table are both 100% width */
+    .report-card {
+        background: #fff;
+        border-radius: 12px;
+        border: 1px solid var(--border-color);
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.04);
+        width: 100%; /* Match the width of the filter card */
+    }
+
+    #forensicTable {
+        width: 100% !important; /* Force table to stretch across the card */
+        margin: 15px 0 !important;
+        border-collapse: collapse !important;
+        table-layout: fixed; /* Ensures the single column takes all available space */
+    }
+
+        #forensicTable thead th {
+            background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+            color: white !important;
+            font-size: 14px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 18px;
+            text-align: center;
+            border: none !important;
+        }
+
+        #forensicTable tbody td {
+            font-size: 36px; /* Larger focus on the number */
+            font-weight: 900;
+            color: var(--primary-blue);
+            text-align: center;
+            padding: 50px;
+            background: #ffffff;
+            border: 1px solid #eee;
+        }
+
+    /* DataTables UI Fixes */
+    .dt-buttons {
+        margin-bottom: 15px;
+    }
+
+        .dt-buttons .dt-button {
+            background: white !important;
+            border: 1px solid var(--border-color) !important;
+            color: var(--primary-blue) !important;
+            border-radius: 6px !important;
+            padding: 6px 15px !important;
+            font-weight: 700 !important;
+        }
+
+    .dataTables_wrapper .dataTables_filter {
+        float: right;
+        margin-bottom: 10px;
+    }
+</style>
+
+<div class="dashboard-container">
+    <h4 class="page-title">Forensic Visits Summary</h4>
+
+    <div class="filter-card">
+        <form method="get" asp-action="ForensicVisits" class="row g-3">
+            <div class="col-md-3">
+                <label class="form-label fw-bold small text-uppercase">From Date</label>
+                <input type="date" name="FromDate" class="form-control" value="@ViewBag.DateModel?.FromDate.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-bold small text-uppercase">To Date</label>
+                <input type="date" name="ToDate" class="form-control" value="@ViewBag.DateModel?.ToDate.ToString("yyyy-MM-dd")" required />
+            </div>
+            <div class="col-md-2 align-self-end">
+                <button type="submit" class="btn btn-generate w-100 text-uppercase">Generate</button>
+            </div>
+        </form>
+    </div>
+
+    <div class="report-card">
+        <table id="forensicTable" class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Total Cases Registered</th>
+                </tr>
+            </thead>
+            <tbody>
+                @if (Model != null && Model.Count > 0)
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.BNS_cases_registered</td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td>0</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.8/css/jquery.dataTables.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+<script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.8/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            const fromDate = '@ViewBag.DateModel?.FromDate.ToString("dd-MM-yyyy")';
+            const toDate   = '@ViewBag.DateModel?.ToDate.ToString("dd-MM-yyyy")';
+            const forensicImagesPaths = { logo1: '/ImageFile/indian.jpg', logo2: '/ImageFile/download (1).png' };
+            let forensicImages = {};
+
+            function preloadForensicImages(paths, callback) {
+                let loaded = 0;
+                const keys = Object.keys(paths);
+                keys.forEach(key => {
+                    const xhr = new XMLHttpRequest();
+                    xhr.onload = function () {
+                        const reader = new FileReader();
+                        reader.onloadend = function () {
+                            forensicImages[key] = reader.result;
+                            loaded++;
+                            if (loaded === keys.length) callback();
+                        };
+                        reader.readAsDataURL(xhr.response);
+                    };
+                    xhr.open('GET', paths[key]);
+                    xhr.responseType = 'blob';
+                    xhr.send();
+                });
+            }
+
+            function getGeneratedDateTime() {
+                const now = new Date();
+                let h = now.getHours();
+                const ampm = h >= 12 ? 'pm' : 'am';
+                h = h % 12 || 12;
+                return `${now.getDate().toString().padStart(2,'0')}-${(now.getMonth()+1).toString().padStart(2,'0')}-${now.getFullYear()} ${h}:${now.getMinutes().toString().padStart(2,'0')} ${ampm}`;
+            }
+
+            preloadForensicImages(forensicImagesPaths, function() {
+                $('#forensicTable').DataTable({
+                    dom: 'Bfrtip',
+                    pageLength: 25,
+                    buttons: [
+                        { extend: 'copyHtml5', title: 'Forensic Visits Report' },
+                        { extend: 'excelHtml5', title: 'Forensic Visits Report',   text: '<i class="bi bi-file-earmark-excel-fill" style="color: var(--accent-gold);"></i> EXCEL',
+                        className: 'btn btn-filter-toggle mx-1', },
+                        {
+                            extend: 'pdfHtml5',
+                             text: '<i class="bi bi-file-earmark-pdf-fill" style="color: var(--accent-gold);"></i> PDF',
+                        className: 'btn btn-filter-toggle mx-1',
+                            className: 'btn btn-danger btn-sm',
+                            orientation: 'portrait',
+                            pageSize: 'A4',
+                            title: '',
+                            filename: 'Forensic_Visits_Report',
+                            exportOptions: { columns: ':visible' },
+                            customize: function(doc) {
+                                const generatedOn = getGeneratedDateTime();
+                                const header = {
+                                    columns: [
+                                        {
+                                            width: '30%',
+                                            stack: [
+                                                { image: forensicImages.logo1, width: 60 },
+                                                { text: `From: ${fromDate}`, fontSize: 9, margin:[0,4,0,0] },
+                                                { text: `To: ${toDate}`, fontSize: 9 },
+                                                { text: `Gen: ${generatedOn}`, fontSize: 8 }
+                                            ]
+                                        },
+                                        {
+                                            width: '40%',
+                                            text: 'FORENSIC VISITS REPORT',
+                                            alignment: 'center',
+                                            bold: true,
+                                            fontSize: 14,
+                                            margin: [0, 10, 0, 0]
+                                        },
+                                        { width: '30%', image: forensicImages.logo2, width: 60, alignment: 'right' }
+                                    ],
+                                    margin: [0, 0, 0, 20]
+                                };
+                                doc.content.unshift(header);
+                                doc.defaultStyle.fontSize = 10;
+                                const tableNode = doc.content.find(c => c.table);
+                                if (tableNode) {
+                                    tableNode.table.widths = ['*'];
+                                    tableNode.table.body[0].forEach(cell => {
+                                        cell.bold = true;
+                                        cell.alignment = 'center';
+                                        cell.fillColor = '#0a2551';
+                                        cell.color = '#ffffff';
+                                    });
+                                }
+                            }
+                        }
+                    ]
+                });
+            });
+        });
+    </script>
+}

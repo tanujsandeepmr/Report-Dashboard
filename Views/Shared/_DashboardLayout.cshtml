@@ -1,0 +1,383 @@
+﻿@* Views/Shared/_DashboardLayout.cshtml *@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - CCTNS Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary-dark: #020617; /* Matches Login Background */
+            --accent-gold: #d4af37; /* Matches Login Gold */
+            --sidebar-bg: #0f172a;
+            --sidebar-hover: rgba(212, 175, 55, 0.15);
+            --content-bg: #f8fafc;
+        }
+
+        body {
+            overflow-x: hidden;
+            background-color: var(--content-bg);
+            font-family: 'Montserrat', sans-serif;
+            margin: 0;
+        }
+
+        /* ================= SIDEBAR STYLES ================= */
+        .sidebar {
+            height: 100vh;
+            background: var(--primary-dark);
+            color: white;
+            position: fixed;
+            width: 260px;
+            overflow-y: auto;
+            transition: all 0.3s;
+            z-index: 1000;
+            border-right: 1px solid rgba(255,255,255,0.05);
+            scrollbar-width: thin;
+        }
+
+        .logo-container {
+            padding: 25px 15px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            margin-bottom: 10px;
+        }
+
+            .logo-container img {
+                width: 180px;
+                height: auto;
+                mix-blend-mode: screen;
+                filter: drop-shadow(0 0 10px rgba(212, 175, 55, 0.1));
+            }
+
+        .sidebar a, .dropdown-btn {
+            color: #cbd5e1;
+            display: flex;
+            align-items: center;
+            padding: 12px 20px;
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 13.5px;
+            transition: all 0.2s ease;
+            background: none;
+            border: none;
+            width: 100%;
+            text-align: left;
+            border-left: 4px solid transparent;
+            cursor: pointer;
+        }
+
+            .sidebar a i, .dropdown-btn i:first-child {
+                margin-right: 12px;
+                font-size: 18px;
+                color: var(--accent-gold);
+            }
+
+            .sidebar a:hover, .sidebar a.active, .dropdown-btn:hover {
+                background-color: var(--sidebar-hover) !important;
+                color: #fff !important;
+                border-left: 4px solid var(--accent-gold);
+            }
+
+        .dropdown-container {
+            background-color: rgba(0,0,0,0.2);
+            display: none;
+        }
+
+            .dropdown-container a {
+                font-size: 12.5px;
+                padding-left: 50px;
+            }
+
+        .chevron-icon {
+            margin-left: auto;
+            font-size: 11px !important;
+            transition: transform 0.3s;
+        }
+
+        .dropdown-btn.active .chevron-icon {
+            transform: rotate(180deg);
+        }
+
+        /* ================= HEADER ALIGNMENT (FIXED) ================= */
+        header {
+            background: #ffffff;
+            padding: 15px 25px;
+            border-bottom: 3px solid var(--accent-gold);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            position: sticky;
+            top: 0;
+            z-index: 990;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+            /* This pushes the title to the center by balancing the user profile width */
+            header::before {
+                content: "";
+                flex: 1;
+            }
+
+        .header-title-stack {
+            text-align: center;
+            flex: 2;
+        }
+
+            .header-title-stack small {
+                display: block;
+                font-size: 11px;
+                letter-spacing: 3px;
+                font-weight: 700;
+                color: #64748b;
+                text-transform: uppercase;
+                margin-bottom: 2px;
+            }
+
+            .header-title-stack h4 {
+                margin: 0;
+                font-weight: 800;
+                color: var(--primary-dark);
+                text-transform: uppercase;
+            }
+
+        /* ================= USER PROFILE (RIGHT SIDE) ================= */
+        .user-profile {
+            flex: 1;
+            display: flex;
+            justify-content: flex-end;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-info-pill {
+            display: flex;
+            align-items: center;
+            background: rgba(212, 175, 55, 0.1);
+            padding: 6px 15px;
+            border-radius: 50px;
+            border: 1px solid rgba(212, 175, 55, 0.3);
+        }
+
+        .user-avatar {
+            color: var(--accent-gold);
+            font-size: 18px;
+            margin-right: 8px;
+            display: flex;
+            align-items: center;
+        }
+
+        .user-name-display {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--primary-dark);
+            text-transform: capitalize;
+        }
+
+        .header-end-cap {
+            width: 4px;
+            height: 28px;
+            background: var(--accent-gold);
+            border-radius: 2px;
+        }
+
+        /* ================= CONTENT & FOOTER SYNC ================= */
+        .content {
+            margin-left: 260px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        main {
+            padding: 30px;
+            flex-grow: 1;
+            padding-bottom: 100px;
+        }
+
+        .site-footer {
+            position: fixed;
+            bottom: 0;
+            left: 260px;
+            right: 0;
+            background: #ffffff;
+            padding: 12px 0;
+            border-top: 1px solid rgba(0,0,0,0.1);
+            z-index: 1000;
+            text-align: center;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+
+        .footer-text {
+            font-size: 11px;
+            color: #000000;
+            font-weight: 700;
+            margin-bottom: 2px;
+        }
+
+        .footer-subtext {
+            font-size: 10px;
+            color: #4b5563;
+            font-weight: 500;
+        }
+
+        /* Responsive Fix */
+        @@media (max-width: 768px) {
+            .sidebar
+
+        {
+            width: 0;
+            display: none;
+        }
+
+        .content, .site-footer {
+            margin-left: 0;
+            left: 0;
+        }
+
+        header::before {
+            display: none;
+        }
+
+        }</style>
+
+</head>
+<body>
+
+    <div class="sidebar">
+        <div class="logo-container">
+            <img src="~/ImageFile/cctnslogo.png" alt="Logo" />
+        </div>
+
+        <a asp-controller="Home" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">
+            <i class="bi bi-house"></i> Home
+        </a>
+
+        <a asp-controller="NCLReport" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "NCLReport" ? "active" : "")">
+            <i class="bi bi-bar-chart"></i> NCL Report
+        </a>
+
+        <a asp-controller="Report60Days" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Report60Days" ? "active" : "")">
+            <i class="bi bi-clock-history"></i> 60 Days Report
+        </a>
+
+        <a asp-controller="Report90Days" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Report90Days" ? "active" : "")">
+            <i class="bi bi-calendar3"></i> 90 Days Report
+        </a>
+
+        <a asp-controller="Tracker" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "Tracker" ? "active" : "")">
+            <i class="bi bi-geo-alt"></i> District
+        </a>
+
+        <a asp-controller="PendingCases" asp-action="Index" class="@(ViewContext.RouteData.Values["controller"]?.ToString() == "PendingCases" ? "active" : "")">
+            <i class="bi bi-hourglass-split"></i> Pending Cases
+        </a>
+
+        <button class="dropdown-btn">
+            <span><i class="bi bi-folder2-open"></i> Pragati Reports</span>
+            <i class="bi bi-chevron-down chevron-icon"></i>
+        </button>
+        <div class="dropdown-container">
+            <a asp-controller="Pragatiform3" asp-action="Index">Pragati Form 3</a>
+            <a asp-controller="Pragatiform4" asp-action="Index">Pragati Form 4</a>
+            <a asp-controller="Pragatiform9" asp-action="Index">Pragati Form 9</a>
+            <a asp-controller="Pragatiform41" asp-action="Index">Pragati Form 41</a>
+        </div>
+
+        <button class="dropdown-btn">
+            <span><i class="bi bi-file-earmark-spreadsheet"></i> NCL Format</span>
+            <i class="bi bi-chevron-down chevron-icon"></i>
+        </button>
+        <div class="dropdown-container">
+            <a asp-controller="NCLSheet1" asp-action="Index">FIR & Chargesheet (BNS)</a>
+            <a asp-controller="NCLSheet2" asp-action="Index">Rape / POCSO</a>
+            <a asp-controller="NCLSheet3" asp-action="Index">Zero FIR</a>
+            <a asp-controller="NCLSheet4" asp-action="Index">New Offences</a>
+            <a asp-controller="NCLSheet5" asp-action="Index">FSI</a>
+            <a asp-controller="NCLSheet6" asp-action="Index">NAFIS</a>
+            <a asp-controller="NCLSheet7" asp-action="Index">Photos of Arrested Persons</a>
+            <a asp-controller="NCLSheet8" asp-action="Index">Missing Person(NON-ACT)</a>
+            <a asp-controller="NCLSheet9" asp-action="Index">BNSS Cases</a>
+            <a asp-controller="NCLSheet10" asp-action="Index">Missing Person</a>
+            <a asp-controller="NCLSheet11" asp-action="Index">UIDB Register/Un-Natural Death</a>
+        </div>
+
+        <button class="dropdown-btn">
+            <span><i class="bi bi-file-earmark-slides"></i> Weekly PPT</span>
+            <i class="bi bi-chevron-down chevron-icon"></i>
+        </button>
+        <div class="dropdown-container">
+            <a asp-controller="WeeklyPPT" asp-action="FIRChargeSheetBNS">FIR & Chargesheet (BNS)</a>
+            <a asp-controller="WeeklyPPT" asp-action="IIF811Dashboard">IIF 811</a>
+            <a asp-controller="WeeklyPPT" asp-action="RapePOCSO">Rape / POCSO</a>
+            <a asp-controller="WeeklyPPT" asp-action="ZeroFIR">Zero FIR</a>
+            <a asp-controller="WeeklyPPT" asp-action="NewOffence">New Offences</a>
+            <a asp-controller="WeeklyPPT" asp-action="ForensicVisits">Forensic Visits</a>
+            <a asp-controller="WeeklyPPT" asp-action="NAFIS">NAFIS</a>
+            <a asp-controller="WeeklyPPT" asp-action="ArrestPhotos">Arrest Photos</a>
+        </div>
+
+        <a asp-controller="Account" asp-action="Logout" class="text-danger mt-3">
+            <i class="bi bi-box-arrow-right"></i> Logout
+        </a>
+    </div>
+
+    <div class="content">
+        <header>
+            <div class="header-title-stack">
+                <small>Government of Puducherry Police</small>
+                <h4>CCTNS REPORTS DASHBOARD</h4>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-info-pill">
+                    <span class="user-avatar"><i class="bi bi-person-circle"></i></span>
+                    <span class="user-name-display">Welcome, @(Context.Session.GetString("Username") ?? "Guest")</span>
+                </div>
+                <div class="header-end-cap"></div>
+            </div>
+        </header>
+
+        <main>
+            @RenderBody()
+        </main>
+
+        <footer class="site-footer">
+            <div class="footer-text">
+                © <strong>Puducherry e-Governance Society (PeGS)</strong> | <strong>Directorate of Information Technology, Puducherry </strong>
+            </div>
+            <div class="footer-subtext">
+                <strong> Last Update: Mar 23, 2026 | Version V 1.0.1</strong>
+            </div>
+        </footer>
+    </div>
+
+    @RenderSection("Scripts", required: false)
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            var dropdowns = document.getElementsByClassName("dropdown-btn");
+            for (var i = 0; i < dropdowns.length; i++) {
+                dropdowns[i].addEventListener("click", function () {
+                    this.classList.toggle("active");
+                    var dropdownContent = this.nextElementSibling;
+                    dropdownContent.style.display = (dropdownContent.style.display === "block") ? "none" : "block";
+                });
+            }
+
+            // Auto-open active dropdown logic
+            const activeChild = document.querySelector('.dropdown-container a.active');
+            if (activeChild) {
+                const container = activeChild.parentElement;
+                const btn = container.previousElementSibling;
+                container.style.display = "block";
+                btn.classList.add('active');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,352 @@
+﻿@model List<Dictionary<string, object>>
+
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+
+    string district = ViewBag.District as string;
+    string actType = ViewBag.ActType as string;
+
+    string columnName = ViewBag.Column as string;     // ✅ FIXED
+    string startDate = ViewBag.StartDate as string;  // ✅ FIXED
+    string endDate = ViewBag.EndDate as string;    // ✅ FIXED
+
+    int totalRows = Model?.Count ?? 0;
+}
+
+<div class="container-fluid py-4">
+    <h2 class="text-center fw-bold mb-4 text-primary">
+        Brief Details 
+
+        <div class="d-flex align-items-center mb-4">
+            <a href="@Url.Action("Index", "Tracker")" class="btn btn-secondary shadow-sm d-inline-flex align-items-center">
+                <i class="bi bi-arrow-left-circle me-2"></i> Back to Dashboard
+            </a>
+        </div>
+
+    </h2>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table id="briefTable" class="table table-bordered table-sm table-striped table-hover align-middle text-center">
+                <thead class="table-dark text-uppercase">
+                    <tr>
+                        @foreach (var key in Model[0].Keys)
+                        {
+                            <th>@key</th>
+                        }
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var row in Model)
+                    {
+                        <tr>
+                            @foreach (var value in row.Values)
+                            {
+                                <td>@value</td>
+                            }
+                        </tr>
+                    }
+                </tbody>
+            </table>
+         </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center fw-bold">
+            ⚠ No records found for @district (@columnName) between @startDate and @endDate.
+        </div>
+    }
+</div>
+
+<!-- ===================== STYLES ===================== -->
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE BRIEF UI ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --royal-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --soft-gold: rgba(212, 175, 55, 0.12);
+        --table-border: #e2e8f0;
+    }
+
+    /* Table Container Styling */
+    .table-responsive {
+        background: #fff;
+        padding: 15px;
+        border: 1px solid var(--table-border);
+        border-radius: 12px;
+        box-shadow: 0 10px 30px rgba(10, 37, 81, 0.05);
+    }
+
+    /* High Visibility Table Styling */
+    #briefTable {
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+        border-collapse: separate !important;
+        border-spacing: 0;
+        width: 100% !important;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+        /* Bold Header with Midnight Gradient & Gold Bottom Inset */
+        #briefTable thead th {
+            background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+            color: #ffffff !important;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 15px 10px !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            vertical-align: middle;
+            box-shadow: inset 0 -2px 0 var(--accent-gold);
+        }
+
+        /* Clean Body Cells */
+        #briefTable tbody td {
+            font-size: 13.5px;
+            color: #334155;
+            padding: 12px 10px !important;
+            border: 1px solid var(--table-border) !important;
+            background-color: #ffffff;
+        }
+
+        /* Zebra Striping (Subtle Blue Tint) */
+        #briefTable tbody tr:nth-of-type(even) td {
+            background-color: #fcfdfe;
+        }
+
+        /* Professional Hover Effect */
+        #briefTable tbody tr:hover td {
+            background-color: rgba(30, 58, 138, 0.05) !important;
+            color: var(--primary-blue);
+            transition: 0.2s ease-in-out;
+        }
+
+    /* DataTables Button Styling (Royal Blue & Gold) */
+    .dt-buttons {
+        margin-bottom: 1.5rem !important;
+    }
+
+    .dt-button {
+        background: var(--primary-blue) !important;
+        color: var(--accent-gold) !important;
+        border: 1px solid var(--accent-gold) !important;
+        border-radius: 8px !important;
+        padding: 8px 18px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        box-shadow: 0 4px 6px rgba(10, 37, 81, 0.1);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+        .dt-button:hover {
+            background-color: var(--royal-blue) !important;
+            color: #ffffff !important;
+            box-shadow: 0 6px 15px rgba(10, 37, 81, 0.2);
+            transform: translateY(-2px);
+        }
+
+    /* Search Input Styling */
+    .dataTables_filter input {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 15px;
+        margin-left: 12px;
+        outline: none;
+        color: var(--primary-blue);
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+        .dataTables_filter input:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 4px var(--soft-gold);
+        }
+
+    /* Back Button Styling (Executive Style) */
+    .btn-secondary {
+        background: #ffffff !important;
+        color: var(--primary-blue) !important;
+        border: 1px solid #cbd5e1 !important;
+        font-weight: 700;
+        padding: 10px 22px;
+        font-size: 13px;
+        border-radius: 10px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-secondary:hover {
+            background-color: var(--soft-gold) !important;
+            border-color: var(--accent-gold) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+        }
+</style>
+<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+
+<!-- ===================== SCRIPTS ===================== -->
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+@using System.Text.Json
+
+<script>
+
+    // ================= IMAGE PRELOAD =================
+    var imagePaths = {
+        logo1: '/ImageFile/indian.jpg',
+        logo2: '/ImageFile/download (1).png'
+    };
+    var myImages = { logo1: '', logo2: '' };
+
+    function loadImages(paths, callback) {
+        let loaded = 0;
+        let keys = Object.keys(paths);
+
+        keys.forEach(function(key) {
+            let xhr = new XMLHttpRequest();
+            xhr.onload = function() {
+                let reader = new FileReader();
+                reader.onloadend = function() {
+                    myImages[key] = reader.result;
+                    loaded++;
+                    if (loaded === keys.length && callback) callback();
+                };
+                reader.readAsDataURL(xhr.response);
+            };
+            xhr.open('GET', paths[key]);
+            xhr.responseType = 'blob';
+            xhr.send();
+        });
+    }
+
+    // ================= GET CURRENT DATE & TIME =================
+    function getGeneratedDateTime() {
+        let now = new Date();
+        let d = now.getDate().toString().padStart(2, '0');
+        let m = (now.getMonth() + 1).toString().padStart(2, '0');
+        let y = now.getFullYear();
+        let h = now.getHours();
+        let min = now.getMinutes().toString().padStart(2, '0');
+        let ampm = h >= 12 ? 'pm' : 'am';
+        h = h % 12 || 12;
+        return `${d}-${m}-${y} ${h}:${min} ${ampm}`;
+    }
+
+    $(document).ready(function () {
+
+        // ================= PASS RAZOR VARIABLES TO JS =================
+        const district = @Html.Raw(JsonSerializer.Serialize(district ?? ""));
+        const columnName = @Html.Raw(JsonSerializer.Serialize(columnName ?? ""));
+        const startDate = @Html.Raw(JsonSerializer.Serialize(startDate ?? ""));
+        const endDate = @Html.Raw(JsonSerializer.Serialize(endDate ?? ""));
+
+        // ================= INITIALIZE DATATABLE AFTER LOADING IMAGES =================
+        loadImages(imagePaths, function() {
+
+            var table = $('#briefTable').DataTable({
+                dom: 'Bfrtip',
+                pagingType: "numbers",
+                buttons: [
+                    {
+                        extend: 'copyHtml5',
+                        title: `Brief Details - ${district}`
+                    },
+                    {
+                        extend: 'excelHtml5',
+                        title: `Brief Details - ${district}`
+                    },
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="bi bi-file-earmark-pdf"></i> PDF',
+                        className: 'btn btn-outline-danger btn-sm',
+                        orientation: 'landscape',
+                        title: '',
+                        pageSize: 'A4',
+                        filename: `BriefDetails`,
+                        exportOptions: { columns: ':visible', footer: true },
+
+                        customize: function (doc) {
+                            var generatedOn = getGeneratedDateTime();
+
+                            // ================= PDF HEADER =================
+                            var headerContent = {
+                                columns: [
+                                    {
+                                        width: '30%',
+                                        stack: [
+                                            { image: myImages.logo1, width: 60, height: 40 },
+                                            { text: `\nFrom date: ${startDate}\nTo date: ${endDate}`, fontSize: 8, margin: [0,5,0,0] },
+                                            { text: `Generated Date: ${generatedOn}`, fontSize: 8 }
+                                        ]
+                                    },
+                                    {
+                                        width: '40%',
+                                        stack: [
+                                            { text: `BRIEF DETAILS`, fontSize: 14, bold: true, alignment: 'center' }
+                                        ],
+                                        margin: [0,10,0,0]
+                                    },
+                                    {
+                                        width: '30%',
+                                        image: myImages.logo2,
+                                        width: 60,
+                                        height: 40,
+                                        alignment: 'right',
+                                        margin: [0,0,-80,0]
+                                    }
+                                ],
+                                margin: [0, 0, 0, 20]
+                            };
+
+                            // Add header to PDF
+                            doc.content.splice(0, 0, headerContent);
+                            doc.defaultStyle.fontSize = 8;
+
+                            // ================= PDF TABLE STYLING =================
+                            var tableNode = doc.content.find(c => c.table);
+                            if (tableNode) {
+                                tableNode.table.body[0].forEach(cell => {
+                                    cell.fontSize = 7;
+                                    cell.alignment = 'center';
+                                    cell.bold = true;
+                                });
+
+                                tableNode.table.widths = Array(tableNode.table.body[0].length).fill('*');
+
+                                tableNode.layout = {
+                                    hLineWidth: () => 0.5,
+                                    vLineWidth: () => 0.5,
+                                    hLineColor: () => '#aaa',
+                                    vLineColor: () => '#aaa',
+                                    paddingLeft: () => 4,
+                                    paddingRight: () => 4
+                                };
+                            }
+                        }
+                    }
+                ]
+            });
+
+            // Add spacing between buttons
+            table.buttons().container().find('button').addClass('me-2');
+        });
+
+    });
+</script>
+
+
+

@@ -1,0 +1,410 @@
+﻿@model List<ReportsApp.Models.Tracker>
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    var selectedFromDate = ViewBag.FIRFromDate;
+    var selectedToDate = ViewBag.FIRToDate;
+}
+
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE THEME ================= */
+    :root {
+        --primary-blue: #0a2551; /* Midnight Royal */
+        --active-blue: #1e3a8a; /* Deep Cobalt */
+        --accent-gold: #d4af37; /* Premium Gold */
+        --soft-gold: rgba(212, 175, 55, 0.15);
+        --bg-light: #f8fafc;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    /* Header & Filter Drawer */
+    .report-header {
+        background: #fff;
+        padding: 15px 25px;
+        border-bottom: 2px solid var(--accent-gold); /* Gold accent line */
+        box-shadow: 0 4px 12px rgba(10, 37, 81, 0.05);
+    }
+
+    .filter-drawer {
+        display: none; /* Toggled by JS */
+        background: #ffffff;
+        border-bottom: 3px solid var(--primary-blue);
+        padding: 25px;
+        box-shadow: 0 10px 30px rgba(10, 37, 81, 0.1);
+        border-radius: 0 0 15px 15px;
+    }
+
+    /* Table Styling (Midnight Blue Gradient) */
+    .table-report thead th {
+        background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+        color: #ffffff !important;
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.8px;
+        text-align: center;
+        vertical-align: middle;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        padding: 15px 10px !important;
+        box-shadow: inset 0 -2px 0 var(--accent-gold); /* Integrated Gold Line */
+    }
+
+    .table-report tbody td {
+        font-size: 13px;
+        vertical-align: middle;
+        text-align: center;
+        border: 1px solid #f1f5f9;
+        color: #334155;
+        padding: 12px 8px !important;
+    }
+
+    /* District Link (Blue & Gold Pill style) */
+    .district-link {
+        font-weight: 800;
+        color: var(--primary-blue);
+        text-decoration: none;
+        padding: 4px 12px;
+        background: var(--soft-gold);
+        border-radius: 6px;
+        transition: all 0.2s ease;
+        display: inline-block;
+    }
+
+        .district-link:hover {
+            background: var(--primary-blue);
+            color: var(--accent-gold);
+            transform: translateY(-1px);
+            box-shadow: 0 4px 8px rgba(10, 37, 81, 0.2);
+        }
+
+    .card {
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        box-shadow: 0 10px 25px rgba(10, 37, 81, 0.03);
+        overflow: hidden;
+    }
+
+    /* DataTables Button Injection (Executive Style) */
+    #buttonContainer .dt-buttons {
+        margin-bottom: 0;
+    }
+
+    #buttonContainer .btn {
+        font-size: 11px !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.5px !important;
+        margin-left: 8px;
+        border-radius: 8px !important;
+        padding: 8px 16px !important;
+        transition: all 0.3s ease;
+    }
+
+    /* Primary Export Buttons */
+    .btn-primary {
+        background-color: var(--primary-blue) !important;
+        border: 1px solid var(--accent-gold) !important;
+        color: var(--accent-gold) !important;
+    }
+
+        .btn-primary:hover {
+            background-color: var(--active-blue) !important;
+            color: #fff !important;
+            transform: translateY(-2px);
+        }
+
+    /* Total/Summary Rows */
+    .table-report tfoot tr {
+        background-color: var(--primary-blue) !important;
+        color: var(--accent-gold) !important;
+        font-weight: 800;
+    }
+
+    /* Custom Excel Button: Gold Theme */
+    .btn-csrms-excel {
+        background-color: transparent !important;
+        color: #d4af37 !important; /* Gold accent */
+        border: 1px solid #d4af37 !important;
+        transition: all 0.3s ease;
+    }
+
+        .btn-csrms-excel:hover {
+            background-color: #d4af37 !important;
+            color: #1e293b !important; /* Dark blue background text */
+            box-shadow: 0 0 10px rgba(212, 175, 55, 0.4);
+        }
+
+    /* Custom PDF Button: Professional Slate/Blue Theme */
+    .btn-csrms-pdf {
+        background-color: #1e293b !important; /* Deep Navy */
+        color: #ffffff !important;
+        border: 1px solid #334155 !important;
+        transition: all 0.3s ease;
+    }
+
+        .btn-csrms-pdf:hover {
+            background-color: #334155 !important;
+            border-color: #d4af37 !important; /* Glows gold on hover */
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.1);
+        }
+
+    /* Ensure icons align with text */
+    .dt-button i {
+        margin-right: 5px;
+        vertical-align: middle;
+    }
+</style>
+
+<div class="container-fluid p-0">
+    <div class="report-header d-flex justify-content-between align-items-center">
+        <div>
+            <h5 class="mb-0 fw-bold text-dark text-uppercase">DistrictWise REPORT</h5>
+        </div>
+        <div class="d-flex align-items-center gap-2">
+            <div id="buttonContainer"></div> <button class="btn btn-primary btn-sm fw-bold" onclick="toggleFilters()">
+                FILTERS
+            </button>
+        </div>
+    </div>
+
+    <div id="filterDrawer" class="filter-drawer">
+        <form method="get" asp-action="Index">
+            <div class="row g-3 align-items-end justify-content-center">
+                <div class="col-md-2">
+                    <label class="small fw-bold text-muted mb-1">Act & Section</label>
+                    <select name="actType" class="form-select form-select-sm">
+                        <option value="ALL">ALL</option>
+                        <option value="BNS">BNS</option>
+                        <option value="POCSO">POCSO</option>
+                        <option value="BNSS">BNSS</option>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="small fw-bold text-muted mb-1">From Date</label>
+                    <input type="date" name="firFromDate" class="form-control form-control-sm" value="@selectedFromDate" />
+                </div>
+                <div class="col-md-2">
+                    <label class="small fw-bold text-muted mb-1">To Date</label>
+                    <input type="date" name="firToDate" class="form-control form-control-sm" value="@selectedToDate" />
+                </div>
+                <div class="col-md-2 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary btn-sm w-100 fw-bold">GENERATE</button>
+                    <button type="button" class="btn btn-light btn-sm border" onclick="toggleFilters()">CANCEL</button>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <div class="px-3 mt-3">
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="card mb-4">
+                <div class="card-body p-0">
+                    <div class="table-responsive">
+                        <table class="table table-report table-hover table-bordered mb-0" id="districtTable">
+                            <thead>
+                                <tr>
+                                    <th>District</th>
+                                    <th>Total FIR</th>
+                                    <th>Timeline Comp</th>
+                                    <th>CS In</th>
+                                    <th>CS Bynd</th>
+                                    <th>Pend</th>
+                                    <th>Within Timeline</th>
+                                    <th>CS In</th>
+                                    <th>CS Bynd</th>
+                                    <th>Pend</th>
+                                    <th>Total CS</th>
+                                    <th>Compliance %</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr>
+                                        <td>
+                                            <a class="district-link" asp-action="DistrictDetails"
+                                               asp-route-district="@item.District"
+                                               asp-route-actType="@ViewBag.ActType"
+                                               asp-route-firFromDate="@ViewBag.FIRFromDate"
+                                               asp-route-firToDate="@ViewBag.FIRToDate">@item.District</a>
+                                        </td>
+                                        <td class="fw-bold">@item.TotalFIR</td>
+                                        <td>@item.FIRCompletedTimeline</td>
+                                        <td>@item.CSWithinTimeline</td>
+                                        <td>@item.CSBeyondTimeline</td>
+                                        <td class="text-danger fw-bold">@item.CSPending</td>
+                                        <td>@item.FIRWithinTimeline</td>
+                                        <td>@item.CSWithinTimeline2</td>
+                                        <td>@item.CSBeyondTimeline2</td>
+                                        <td>@item.CSPending2</td>
+                                        <td class="bg-light fw-bold">@item.TotalCS</td>
+                                        <td>
+                                            <span class="badge @(item.ComplianceRate >= 80 ? "bg-success" : "bg-warning text-dark")">
+                                                @Math.Round(item.ComplianceRate)%
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-header bg-white py-3">
+                    <h6 class="m-0 fw-bold text-primary"><i class="bi bi-bar-chart-fill me-2"></i>District Performance Analysis</h6>
+                </div>
+                <div class="card-body">
+                    <div style="height: 400px; width: 100%;">
+                        <canvas id="districtChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="alert alert-info text-center shadow-sm">
+                <i class="bi bi-info-circle me-2"></i> No data found. Please select dates and click <b>Generate</b>.
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.4/css/dataTables.bootstrap5.min.css">
+    <link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.3.6/css/buttons.bootstrap5.min.css">
+
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.4/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.bootstrap5.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+    <script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <script>
+        function toggleFilters() {
+            $('#filterDrawer').slideToggle('fast');
+        }
+
+        $(document).ready(function () {
+            // Initialize DataTable
+            var table = $('#districtTable').DataTable({
+                dom: 'Bfrtip',
+                pageLength: 25,
+                        buttons: [
+            {
+                extend: 'excelHtml5',
+                text: '<i class="bi bi-file-earmark-excel-fill"></i> EXCEL',
+                className: 'btn btn-csrms-excel btn-sm mx-1',
+                title: 'DistrictReport'
+            },
+            {
+                extend: 'pdfHtml5',
+                text: '<i class="bi bi-file-earmark-pdf-fill"></i> PDF',
+                className: 'btn btn-csrms-pdf btn-sm mx-1',
+                orientation: 'landscape',
+                title: 'District Report'
+            }
+        ]
+            });
+
+            // Move Buttons to the Header
+            table.buttons().container().appendTo('#buttonContainer');
+
+            // Initialize Graph Logic
+            @if (Model != null && Model.Count > 0)
+            {
+                    <text>
+                    var ctx = document.getElementById('districtChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'bar',
+                        data: {
+                            labels: @Html.Raw(Json.Serialize(Model.Select(m => m.District))),
+                            datasets: [
+                                {
+                                    label: 'Total FIRs',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.TotalFIR))),
+                                    backgroundColor: 'rgba(54, 162, 235, 0.7)',
+                                    yAxisID: 'yCounts'
+                                },
+                                {
+                                    label: 'Timeline Comp',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.FIRCompletedTimeline))),
+                                    backgroundColor: 'rgba(75, 192, 192, 0.7)',
+                                    yAxisID: 'yCounts'
+                                },
+                                {
+                                    label: 'CS In',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.CSWithinTimeline))),
+                                    backgroundColor: 'rgba(255, 206, 86, 0.7)',
+                                    yAxisID: 'yCounts'
+                                },
+                                {
+                                    label: 'CS Bynd',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.CSBeyondTimeline))),
+                                    backgroundColor: 'rgba(255, 99, 132, 0.7)',
+                                    yAxisID: 'yCounts'
+                                },
+                                {
+                                    label: 'Pend',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.CSPending))),
+                                    backgroundColor: 'rgba(153, 102, 255, 0.7)',
+                                    yAxisID: 'yCounts'
+                                },
+                                {
+                                    label: 'Total CS',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.TotalCS))),
+                                    backgroundColor: 'rgba(255, 159, 64, 0.7)',
+                                    yAxisID: 'yCounts'
+                                },
+                                {
+                                    label: 'Disposal Rate (%)',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.DisposalRate))),
+                                    backgroundColor: 'rgba(54, 162, 235, 0.4)',
+                                    yAxisID: 'yPercent'
+                                },
+                                {
+                                    label: 'Compliance Rate (%)',
+                                    data: @Html.Raw(Json.Serialize(Model.Select(m => m.ComplianceRate))),
+                                    backgroundColor: 'rgba(75, 192, 192, 0.4)',
+                                    yAxisID: 'yPercent'
+                                }
+                            ]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            plugins: {
+                                legend: { position: 'top' },
+                                tooltip: { mode: 'index', intersect: false }
+                            },
+                            scales: {
+                                yCounts: {
+                                    beginAtZero: true,
+                                    position: 'left',
+                                    title: { display: true, text: 'Counts' }
+                                },
+                                yPercent: {
+                                    beginAtZero: true,
+                                    max: 100,
+                                    position: 'right',
+                                    title: { display: true, text: 'Percentage (%)' },
+                                    grid: { drawOnChartArea: false }
+                                }
+                            }
+                        }
+                    });
+                    </text>
+            }
+        });
+    </script>
+}

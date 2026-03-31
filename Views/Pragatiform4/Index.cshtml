@@ -1,0 +1,294 @@
+﻿@model ReportsApp.Models.PragatiForm4Model
+@using System.Globalization
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    int year = ViewBag.SelectedYear;
+    int month = ViewBag.SelectedMonth;
+    var startDate = new DateTime(year, month, 1);
+    var endDate = startDate.AddMonths(1).AddDays(-1);
+}
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE STICKY TABLE (FORM 4) ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --royal-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --soft-gold: rgba(212, 175, 55, 0.15);
+        --bg-light: #f8fafc;
+        --border-color: #e2e8f0;
+    }
+
+    body {
+        background-color: var(--bg-light);
+        margin: 0;
+        padding: 0;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    .main-wrapper {
+        padding: 15px 25px;
+    }
+
+    /* Action Bar (Top Branding) */
+    .action-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        gap: 15px;
+        padding: 12px;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 4px 12px rgba(10, 37, 81, 0.05);
+    }
+
+    /* Table Container Refinement */
+    .table-container {
+        overflow: auto;
+        max-height: 80vh;
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: 0 10px 30px rgba(10, 37, 81, 0.08);
+        background: #fff;
+    }
+
+    table#form4Table {
+        min-width: 1500px;
+        font-size: 12.5px;
+        border-collapse: separate;
+        border-spacing: 0;
+    }
+
+    /* Sticky Header Universal Styling */
+    #form4Table thead tr th {
+        position: sticky;
+        z-index: 5;
+        border: 1px solid rgba(255, 255, 255, 0.1) !important;
+        padding: 12px 8px;
+        vertical-align: middle;
+        text-align: center;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    /* Row 1: Midnight Royal (Tier 1) */
+    #form4Table thead tr:nth-child(1) th {
+        top: 0;
+        z-index: 10;
+        background: var(--primary-blue) !important;
+        color: #ffffff;
+        font-weight: 800;
+        border-bottom: 2px solid var(--accent-gold) !important;
+    }
+
+    /* Row 2: Royal Blue (Tier 2) */
+    #form4Table thead tr:nth-child(2) th {
+        top: 45px;
+        z-index: 9;
+        background: var(--royal-blue) !important;
+        color: #ffffff;
+        font-weight: 700;
+        border-bottom: 1px solid rgba(255,255,255,0.2) !important;
+    }
+
+    /* Row 3: Soft Slate/White (Tier 3) */
+    #form4Table thead tr:nth-child(3) th {
+        top: 90px;
+        z-index: 8;
+        background: #f8fafc !important;
+        color: var(--primary-blue);
+        font-weight: 800;
+        border-bottom: 2px solid var(--border-color) !important;
+    }
+
+    /* Left Sticky Columns - Sticky Logic & Gold Pillar */
+    .sticky-col-1, .sticky-col-2 {
+        position: sticky;
+        background: #f1f5f9 !important;
+        z-index: 11 !important;
+        font-weight: 700;
+        color: var(--primary-blue);
+    }
+
+    .sticky-col-1 {
+        left: 0;
+    }
+
+    .sticky-col-2 {
+        left: 50px;
+        border-right: 3px solid var(--accent-gold) !important; /* Gold Pillar Divider */
+    }
+
+    /* Body Cells for Sticky Columns */
+    tbody td.sticky-col-1, tbody td.sticky-col-2 {
+        background: #ffffff !important;
+        z-index: 4;
+        border-right: 1px solid var(--border-color);
+    }
+
+    tbody td.sticky-col-2 {
+        border-right: 3px solid var(--accent-gold) !important;
+    }
+
+    /* General Body Cells */
+    #form4Table tbody td {
+        padding: 10px;
+        border: 1px solid var(--border-color);
+        color: #334155;
+        transition: background 0.2s;
+    }
+
+    #form4Table tbody tr:hover td {
+        background-color: rgba(30, 58, 138, 0.04) !important;
+    }
+
+    /* Labels & Badge Styling */
+    .form-label {
+        margin-bottom: 4px;
+        font-weight: 800;
+        font-size: 11px;
+        color: var(--primary-blue);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .period-badge {
+        font-size: 14px;
+        font-weight: 800;
+        color: var(--primary-blue);
+        background: var(--soft-gold);
+        padding: 6px 16px;
+        border-radius: 8px;
+        border: 1px solid var(--accent-gold);
+        box-shadow: 0 2px 4px rgba(212, 175, 55, 0.2);
+    }
+
+    /* Premium Scrollbar */
+    .table-container::-webkit-scrollbar {
+        width: 10px;
+        height: 10px;
+    }
+
+    .table-container::-webkit-scrollbar-track {
+        background: #f1f1f1;
+    }
+
+    .table-container::-webkit-scrollbar-thumb {
+        background: var(--primary-blue);
+        border-radius: 5px;
+    }
+
+        .table-container::-webkit-scrollbar-thumb:hover {
+            background: var(--royal-blue);
+        }
+</style>
+
+<div class="main-wrapper">
+    <div class="action-bar">
+        <form asp-action="Index" method="post" class="d-flex align-items-end gap-2">
+            @Html.AntiForgeryToken()
+            <div>
+                <label class="form-label text-uppercase">Year</label>
+                <input type="number" name="year" value="@year" class="form-control form-control-sm" style="width: 85px;" />
+            </div>
+            <div>
+                <label class="form-label text-uppercase">Month</label>
+                <select name="month" class="form-select form-select-sm" style="width: 130px;">
+                    @for (int m = 1; m <= 12; m++)
+                    {
+                        <option value="@m" selected="@(month == m ? "selected" : null)">
+                            @CultureInfo.CurrentCulture.DateTimeFormat.GetMonthName(m)
+                        </option>
+                    }
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-sm px-3 fw-bold">GENERATE</button>
+
+
+            <div class="period-badge ms-3 border-start ps-3">
+                <i class="bi bi-calendar3 me-1"></i> <strong>PRAGATI FORM - 4:</strong> @startDate.ToString("dd-MMM-yyyy") to @endDate.ToString("dd-MMM-yyyy")
+            </div>
+        </form>
+
+        <div class="d-flex gap-2">
+            <button id="copyTable" class="btn btn-outline-secondary btn-sm"><i class="bi bi-clipboard"></i> Copy</button>
+            <button id="exportExcel" class="btn btn-success btn-sm"><i class="bi bi-file-earmark-excel"></i> Excel</button>
+        </div>
+    </div>
+
+    <div class="table-container">
+        <table id="form4Table" class="table table-bordered table-striped align-middle text-center">
+            <thead>
+                <tr>
+                    <th rowspan="3" class="sticky-col-1">S.No.</th>
+                    <th rowspan="3" class="sticky-col-2">STATES/UTs</th>
+                    <th colspan="3">Details of arrested persons/wanted criminals.</th>
+                    <th colspan="3">Details of missing/kidnapped persons and their matching with arrested, unidentified persons and dead bodies.</th>
+                    <th colspan="3">Details of stolen/recovered vehicles, arms and other properties.</th>
+                </tr>
+                <tr>
+                    <th>Service Started (Yes/No)</th>
+                    <th>Since launching of Citizen Portal</th>
+                    <th>During the month</th>
+                    <th>Service Started (Yes/No)</th>
+                    <th>Since launching of Citizen Portal</th>
+                    <th>During the month</th>
+                    <th>Service Started (Yes/No)</th>
+                    <th>Since launching of Citizen Portal</th>
+                    <th>During the month</th>
+                </tr>
+                <tr>
+                    <th>15</th>
+                    <th>16</th>
+                    <th>17</th>
+                    <th>18</th>
+                    <th>19</th>
+                    <th>20</th>
+                    <th>21</th>
+                    <th>22</th>
+                    <th>23</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td class="sticky-col-1">27</td>
+                    <td class="sticky-col-2 fw-bold">Puducherry</td>
+                    <td>Yes</td>
+                    <td class="text-muted">0</td>
+                    <td>@Model.TotalCasePropertyFormsFilled</td>
+                    <td>Yes</td>
+                    <td class="text-muted">0</td>
+                    <td>@Model.TotalCasePropertyFormsEnteredCAS</td>
+                    <td>Yes</td>
+                    <td class="text-muted">0</td>
+                    <td>@Model.TotalCasePropertyPhotosUploaded</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+    document.getElementById('exportExcel').addEventListener('click', function(e) {
+        var wb = XLSX.utils.book_new();
+        var ws = XLSX.utils.table_to_sheet(document.getElementById('form4Table'));
+        XLSX.utils.book_append_sheet(wb, ws, "Form 4");
+        XLSX.writeFile(wb, "Pragati_Form4.xlsx");
+    });
+
+    document.getElementById('copyTable').addEventListener('click', function(e) {
+        const table = document.getElementById('form4Table');
+        const range = document.createRange();
+        range.selectNode(table);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+        document.execCommand('copy');
+        alert('Table copied to clipboard!');
+    });
+</script>

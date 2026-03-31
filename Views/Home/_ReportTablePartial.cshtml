@@ -1,0 +1,188 @@
+﻿@model List<ReportsApp.Models.HomeModel>
+
+@{
+    var startDate = ViewBag.StartDate;
+    var endDate = ViewBag.EndDate;
+}
+
+<style>
+    /* 1. LAYOUT ENGINE */
+    .report-table-wrapper {
+        overflow: visible; /* Keeps single cursor/scrollbar */
+        position: relative;
+        width: 100%;
+    }
+
+    #mainReportTable {
+        font-size: 11px;
+        border-collapse: separate; /* Required for sticky to work correctly */
+        border-spacing: 0;
+        width: 100%;
+        margin-bottom: 0;
+        border: 1px solid #e2e8f0;
+    }
+
+        /* 2. STICKY HEADER */
+        #mainReportTable thead th {
+            position: sticky;
+            top: 0;
+            z-index: 1020;
+            background: #0a2551 !important;
+            background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+            color: #ffffff !important;
+            border: 1px solid #1e3a8a !important;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 8px 4px !important;
+        }
+
+        #mainReportTable thead tr.sub-header-row th {
+            top: 38px;
+            background: #f8fafc !important;
+            color: #0a2551 !important;
+            z-index: 1019;
+            font-weight: 800;
+            border: 1px solid #e2e8f0 !important;
+        }
+
+    /* 3. STICKY TOTAL ROW - THE FIX */
+    .total-row td {
+        position: sticky;
+        bottom: 0; /* Sticks to bottom of screen */
+        z-index: 1010;
+        background: #0a2551 !important;
+        color: #d4af37 !important;
+        font-weight: 800;
+        border-top: 2px solid #d4af37 !important;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.2); /* Shadow so it stands out */
+    }
+
+    /* 4. CELL STYLING */
+    #mainReportTable td {
+        padding: 6px 4px;
+        border: 1px solid #e2e8f0;
+        background: white;
+        color: #334155;
+        vertical-align: middle;
+    }
+
+    /* 5. INTERACTIVE STAT LINKS */
+    .link-stats {
+        color: #0a2551;
+        font-weight: 800;
+        text-decoration: none;
+        padding: 2px 6px;
+        border-radius: 4px;
+        background: rgba(212, 175, 55, 0.15);
+        display: inline-block;
+    }
+
+    /* 6. PDF/PRINT OPTIMIZATION */
+    @@media print {
+        #mainReportTable thead th, .total-row td {
+            position: static !important;
+            background-color: #0a2551 !important;
+            -webkit-print-color-adjust: exact;
+        }
+
+        .link-stats {
+            background: none !important;
+            padding: 0 !important;
+            text-decoration: underline;
+        }
+    }
+
+    /* Status Colors */
+    .text-success-custom {
+        color: #10b981 !important;
+        font-weight: 700;
+    }
+
+    .text-warning-custom {
+        color: #f59e0b !important;
+        font-weight: 700;
+    }
+
+    .text-danger-custom {
+        color: #ef4444 !important;
+        font-weight: 700;
+    }
+</style>
+
+@functions {
+    public Microsoft.AspNetCore.Html.IHtmlContent RenderLink(IHtmlHelper html, int value, string psCode, string col, object start, object end, bool isTotal)
+    {
+        if (value > 0 && !isTotal)
+        {
+            return html.ActionLink(value.ToString(), "Details", "Home",
+                new { psCode = psCode, column = col, startDate = start, endDate = end },
+                new { @class = "link-stats" });
+        }
+        return new Microsoft.AspNetCore.Html.HtmlString(value.ToString());
+    }
+}
+
+<div class="report-table-wrapper">
+    <table id="mainReportTable" class="table table-bordered text-center align-middle">
+        <thead>
+            <tr>
+                <th rowspan="2" style="width: 60px;">PS Code</th>
+                <th rowspan="2" class="text-start" style="min-width: 150px;">Police Station</th>
+                <th rowspan="2">FIR</th>
+                <th rowspan="2">CRIME<br>DETAIL</th>
+                <th rowspan="2">ARREST<br>FORM</th>
+                <th rowspan="2">PROPERTY<br>SEIZURE</th>
+                <th rowspan="2">FINAL<br>FORM</th>
+                <th colspan="6" style="background: #1e3a8a !important;">60 DAYS CHARGESHEETED</th>
+                <th colspan="6" style="background: #1e3a8a !important;">90 DAYS CHARGESHEETED</th>
+            </tr>
+            <tr class="sub-header-row">
+                <th>Total</th>
+                <th>Done</th>
+                <th>Within</th>
+                <th>Beyond</th>
+                <th>Total CS</th>
+                <th class="text-danger">Pending</th>
+
+                <th>Total</th>
+                <th>Done</th>
+                <th>Within</th>
+                <th>Beyond</th>
+                <th>Total CS</th>
+                <th class="text-danger">Pending</th>
+            </tr>
+        </thead>
+
+        <tbody>
+            @foreach (var item in Model)
+            {
+                var isTotal = item.PSName?.ToUpper() == "TOTAL";
+
+                <tr class="@(isTotal ? "total-row" : "")">
+                    <td class="@(isTotal ? "" : "text-muted")">@item.PSCode</td>
+                    <td class="text-start fw-bold">@item.PSName</td>
+
+                    <td>@RenderLink(Html, item.IIF1_FIR, item.PSCode, "IIF1_FIR", startDate, endDate, isTotal)</td>
+                    <td>@RenderLink(Html, item.IIF2_CrimeDetails, item.PSCode, "IIF2_CrimeDetails", startDate, endDate, isTotal)</td>
+                    <td>@RenderLink(Html, item.IIF3_Arrest, item.PSCode, "IIF3_Arrest", startDate, endDate, isTotal)</td>
+                    <td>@RenderLink(Html, item.IIF4_Seizure, item.PSCode, "IIF4_Seizure", startDate, endDate, isTotal)</td>
+                    <td>@RenderLink(Html, item.IIF5_FinalForm, item.PSCode, "IIF5_FinalForm", startDate, endDate, isTotal)</td>
+
+                    <td>@item.TotalCases60Days</td>
+                    <td>@item.TotalCasesCompleted60Days</td>
+                    <td class="text-success-custom">@RenderLink(Html, item.ChargesheetWithin60Days, item.PSCode, "ChargesheetWithin60Days", startDate, endDate, isTotal)</td>
+                    <td class="text-warning-custom">@RenderLink(Html, item.ChargesheetBeyond60Days, item.PSCode, "ChargesheetBeyond60Days", startDate, endDate, isTotal)</td>
+                    <td>@item.TotalChargesheet60Days</td>
+                    <td class="text-danger-custom">@RenderLink(Html, item.PendingCases60Days, item.PSCode, "PendingCases60Days", startDate, endDate, isTotal)</td>
+
+                    <td>@item.TotalCases90Days</td>
+                    <td>@item.TotalCasesCompleted90Days</td>
+                    <td class="text-success-custom">@RenderLink(Html, item.ChargesheetWithin90Days, item.PSCode, "ChargesheetWithin90Days", startDate, endDate, isTotal)</td>
+                    <td class="text-warning-custom">@RenderLink(Html, item.ChargesheetBeyond90Days, item.PSCode, "ChargesheetBeyond90Days", startDate, endDate, isTotal)</td>
+                    <td>@item.TotalChargesheet90Days</td>
+                    <td class="text-danger-custom">@RenderLink(Html, item.PendingCases90Days, item.PSCode, "PendingCases90Days", startDate, endDate, isTotal)</td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

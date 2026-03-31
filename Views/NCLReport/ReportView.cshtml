@@ -1,0 +1,37 @@
+﻿@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    ViewData["Title"] = "NCL Report View";
+}
+
+<h3 class="text-center mb-3">NCL Report (Detail)</h3>
+
+<table class="table table-bordered table-sm">
+    <thead>
+        <tr>
+            <th>FIR No</th>
+            <th>District</th>
+            <th>Police Station</th>
+            <th>Office Type</th>
+            <th>FIR Date</th>
+            <th>Reg Date</th>
+            <th>FIR Count</th>
+        </tr>
+    </thead>
+    <tbody>
+        @if (ViewBag.ReportData != null)
+        {
+            foreach (var item in ViewBag.ReportData)
+            {
+                <tr>
+                    <td>@item.FIR_REG_NUM</td>
+                    <td>@item.DISTRICT_CD</td>
+                    <td>@item.PS_CD</td>
+                    <td>@item.OFFICE_TYPE_CD</td>
+                    <td>@(item.FIR_REG_DT is DateTime fd ? fd.ToString("dd-MM-yyyy") : "-")</td>
+                    <td>@(item.REG_DT is DateTime rd ? rd.ToString("dd-MM-yyyy") : "-")</td>
+                    <td>@item.FIR_COUNT</td>
+                </tr>
+            }
+        }
+    </tbody>
+</table>

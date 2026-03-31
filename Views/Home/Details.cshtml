@@ -1,0 +1,257 @@
+﻿@model List<Dictionary<string, object>>
+
+@{
+    ViewData["Title"] = "Detailed Report View";
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+}
+
+<link rel="stylesheet" href="https://cdn.datatables.net/1.13.7/css/jquery.dataTables.min.css" />
+<link rel="stylesheet" href="https://cdn.datatables.net/buttons/2.4.2/css/buttons.dataTables.min.css" />
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" />
+
+<div class="container-fluid py-4 page-wrapper">
+    <div class="data-card mb-4 border-0 shadow-sm premium-header-card">
+        <div class="d-flex justify-content-between align-items-center flex-wrap">
+            <div>
+                <h2 class="page-title mb-0">@ViewData["Title"]</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb mb-0">
+                        <li class="breadcrumb-item fw-bold" style="color: #d4af37;">@ViewBag.PSCode</li>
+                        <li class="breadcrumb-item active text-muted">@ViewBag.Column</li>
+                    </ol>
+                </nav>
+            </div>
+            <div class="text-end">
+                <div class="badge-premium">
+                    <i class="far fa-calendar-alt me-2"></i>
+                    @(((DateTime)ViewBag.StartDate).ToString("MMM dd, yyyy")) — @(((DateTime)ViewBag.EndDate).ToString("MMM dd, yyyy"))
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="data-card shadow-lg border-0 p-0 overflow-hidden">
+        @if (Model != null && Model.Count > 0)
+        {
+            <div class="table-responsive">
+                <table id="reportTable" class="table table-hover align-middle custom-premium-table w-100 mb-0">
+                    <thead>
+                        <tr>
+                            @foreach (var col in Model.First().Keys)
+                            {
+                                <th>@col</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Model)
+                        {
+                            <tr>
+                                @foreach (var col in row.Values)
+                                {
+                                    string val = col?.ToString() ?? "";
+                                    <td class="cell-content">
+                                        @if (val.Length > 150)
+                                        {
+                                            <div class="scroll-inner" onclick="toggleExpand(this)">@val</div>
+                                        }
+                                        else
+                                        {
+                                            <span>@val</span>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="text-center py-5">
+                <i class="bi bi-folder-x display-1 text-light mb-3"></i>
+                <h5 class="text-muted fw-light">No records found for the selected criteria.</h5>
+            </div>
+        }
+    </div>
+
+    <div class="text-center mt-5 mb-5">
+        <a asp-action="Index" class="btn-back-custom">
+            <i class="fas fa-arrow-left"></i>
+            <span>Return to Analytics Dashboard</span>
+        </a>
+    </div>
+</div>
+
+<style>
+    :root {
+        /* UPDATED: Midnight Royal Blue Palette */
+        --primary-blue: #0a2551;
+        --active-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --text-slate: #334155;
+        --text-muted: #64748b;
+    }
+
+    body {
+        background-color: #f8fafc;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    /* 1. Page Title UI */
+    .page-title {
+        font-size: 1.75rem;
+        font-weight: 800;
+        color: var(--primary-blue);
+        letter-spacing: -0.5px;
+    }
+
+    .premium-header-card {
+        border-left: 5px solid var(--accent-gold) !important;
+        background: #ffffff;
+        box-shadow: 0 4px 15px rgba(10, 37, 81, 0.05);
+    }
+
+    /* 2. Custom Date Badge (Premium Blue) */
+    .badge-premium {
+        background: var(--primary-blue);
+        color: var(--accent-gold);
+        padding: 10px 22px;
+        border-radius: 50px;
+        font-size: 13px;
+        font-weight: 700;
+        border: 1px solid var(--accent-gold);
+        box-shadow: 0 4px 12px rgba(10, 37, 81, 0.2);
+        letter-spacing: 0.5px;
+    }
+
+    .data-card {
+        background: #fff;
+        border-radius: 16px;
+        padding: 1.5rem;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.02);
+    }
+
+    /* 3. Table Header UI Update (Premium Blue Gradient) */
+    .custom-premium-table thead th {
+        background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+        color: #ffffff !important;
+        text-transform: uppercase;
+        font-size: 11px;
+        letter-spacing: 1.2px;
+        padding: 20px !important;
+        border: none;
+        font-weight: 700;
+        box-shadow: inset 0 -2px 0 var(--accent-gold); /* Gold Accent Line */
+    }
+
+    .custom-premium-table tbody td {
+        padding: 16px 20px !important;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 13.5px;
+        color: var(--text-slate);
+    }
+
+    /* 4. DataTables Button Styling */
+    .dt-buttons .btn {
+        border-radius: 8px !important;
+        font-weight: 700 !important;
+        font-size: 11px !important;
+        text-transform: uppercase !important;
+        letter-spacing: 1px !important;
+        padding: 10px 20px !important;
+        margin-right: 8px !important;
+        transition: all 0.3s ease !important;
+    }
+
+    /* Excel/Success Button */
+    .btn-success {
+        background-color: #10b981 !important;
+        border: none !important;
+        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.2);
+    }
+
+    /* Copy/Print Buttons (Blue & Gold) */
+    .btn-primary {
+        background-color: var(--primary-blue) !important;
+        border: 1px solid var(--accent-gold) !important;
+        color: var(--accent-gold) !important;
+        box-shadow: 0 4px 10px rgba(10, 37, 81, 0.15);
+    }
+
+        .btn-primary:hover {
+            background-color: var(--active-blue) !important;
+            color: #fff !important;
+            transform: translateY(-2px);
+        }
+
+    /* 5. Back Button UI (Executive Blue) */
+    .btn-back-custom {
+        background: var(--primary-blue);
+        color: #fff;
+        padding: 14px 35px;
+        font-size: 14px;
+        font-weight: 800;
+        border-radius: 12px;
+        border: 1px solid var(--accent-gold);
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        text-decoration: none !important;
+        display: inline-flex;
+        align-items: center;
+        gap: 12px;
+        box-shadow: 0 10px 20px rgba(10, 37, 81, 0.2);
+    }
+
+        .btn-back-custom:hover {
+            background: var(--active-blue);
+            color: var(--accent-gold);
+            transform: translateY(-3px);
+            box-shadow: 0 15px 25px rgba(10, 37, 81, 0.3);
+        }
+
+    /* 6. Search Input UI */
+    .dataTables_filter input {
+        border: 2px solid #e2e8f0 !important;
+        border-radius: 12px !important;
+        padding: 10px 18px !important;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+        .dataTables_filter input:focus {
+            border-color: var(--accent-gold) !important;
+            outline: none;
+            box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.15);
+            background-color: #fff;
+        }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.7/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.2/js/buttons.print.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#reportTable').DataTable({
+            dom: '<"d-flex justify-content-between align-items-center mb-4"Bf>rtip',
+            buttons: [
+                { extend: 'excelHtml5', text: '<i class="fas fa-file-excel me-2"></i>Export Excel', className: 'btn btn-success btn-sm' },
+                { extend: 'print', text: '<i class="fas fa-print me-2"></i>Print Report', className: 'btn btn-primary btn-sm' },
+                { extend: 'pdfHtml5', text: '<i class="fas fa-file-pdf me-2"></i>Save PDF', className: 'btn btn-danger btn-sm' }
+            ],
+            language: {
+                search: "",
+                searchPlaceholder: "Quick search records..."
+            }
+        });
+    });
+
+    function toggleExpand(element) {
+        element.style.maxHeight = (element.style.maxHeight === 'none' || element.style.maxHeight === '') ? '40px' : 'none';
+    }
+</script>

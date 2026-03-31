@@ -1,0 +1,195 @@
+﻿@model List<ReportsApp.Models.NCLReport>
+
+@{
+    ViewData["Title"] = "Dashboard";
+
+    // Safe defaults
+    var fromDate = ViewBag.FromDate ?? DateTime.Now.ToString("yyyy-MM-dd");
+    var toDate = ViewBag.ToDate ?? DateTime.Now.ToString("yyyy-MM-dd");
+    var policeStations = ViewBag.PoliceStations as List<string> ?? new List<string>();
+    var selectedStation = ViewBag.SelectedStation ?? "";
+    var errorMessage = ViewBag.Error ?? "";
+    var warningMessage = ViewBag.Message ?? "";
+}
+
+<div class="container-fluid mt-3">
+    <h2 class="mb-4">@ViewData["Title"]</h2>
+
+    <!-- Filter Form -->
+    <form method="post" asp-action="Index" class="row g-3 mb-4 align-items-end">
+        @Html.AntiForgeryToken()
+
+        <div class="col-md-2">
+            <label class="form-label">From Date</label>
+            <input type="date" name="fromDate" value="@fromDate" class="form-control" required />
+        </div>
+
+        <div class="col-md-2">
+            <label class="form-label">To Date</label>
+            <input type="date" name="toDate" value="@toDate" class="form-control" required />
+        </div>
+
+        <div class="col-md-3">
+            <label class="form-label">Police Station</label>
+            <select name="policeStation" class="form-select">
+                <option value="">All Police Stations</option>
+                @foreach (var ps in policeStations)
+                {
+                    <option value="@ps" selected="@(ps == selectedStation ? "selected" : null)">@ps</option>
+                }
+            </select>
+        </div>
+
+        <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100">Generate</button>
+        </div>
+    </form>
+
+    <!-- Alerts -->
+    @if (!string.IsNullOrEmpty(errorMessage))
+    {
+        <div class="alert alert-danger">@errorMessage</div>
+    }
+    @if (!string.IsNullOrEmpty(warningMessage))
+    {
+        <div class="alert alert-warning">@warningMessage</div>
+    }
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <p class="mb-3">
+            Displaying records from <strong>@fromDate</strong> to <strong>@toDate</strong>
+        </p>
+
+        <!-- Metric Cards -->
+        <div class="row mb-4">
+            <div class="col-md-2">
+                <div class="metric-card bg-primary text-center text-white p-3 rounded">
+                    <h5>IIF1 FIR</h5>
+                    <span>@Model.Sum(m => m.IIF1_FIR_Case_Count)</span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="metric-card bg-success text-center text-white p-3 rounded">
+                    <h5>IIF2 Crime</h5>
+                    <span>@Model.Sum(m => m.IIF2_Crime_Details_Case_Count)</span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="metric-card bg-warning text-center text-dark p-3 rounded">
+                    <h5>IIF3 Arrest</h5>
+                    <span>@Model.Sum(m => m.IIF3_Arrest_Count)</span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="metric-card bg-danger text-center text-white p-3 rounded">
+                    <h5>IIF4 Seizure</h5>
+                    <span>@Model.Sum(m => m.IIF4_Seizure_Count)</span>
+                </div>
+            </div>
+            <div class="col-md-2">
+                <div class="metric-card bg-info text-center text-white p-3 rounded">
+                    <h5>IIF5 Final</h5>
+                    <span>@Model.Sum(m => m.IIF5_Final_Form_Count)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Data Table -->
+        <div class="table-responsive mb-4">
+            <table id="nclTable" class="table table-striped table-bordered">
+                <thead class="table-dark">
+                    <tr>
+                        <th>PS Code</th>
+                        <th>Police Station</th>
+                        <th>IIF1 FIR</th>
+                        <th>IIF2 Crime Details</th>
+                        <th>IIF3 Arrest</th>
+                        <th>IIF4 Seizure</th>
+                        <th>IIF5 Final Form</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>@item.PSCode</td>
+                            <td>@item.PoliceStation</td>
+                            <td>@item.IIF1_FIR_Case_Count</td>
+                            <td>@item.IIF2_Crime_Details_Case_Count</td>
+                            <td>@item.IIF3_Arrest_Count</td>
+                            <td>@item.IIF4_Seizure_Count</td>
+                            <td>@item.IIF5_Final_Form_Count</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Chart Section -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <canvas id="nclChart" height="150"></canvas>
+            </div>
+        </div>
+    }
+    else
+    {
+        <p>No records found for the selected filters.</p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(document).ready(function () {
+            var table = $('#nclTable').DataTable({
+                dom: 'Bfrtip',
+                buttons: ['copy', 'excel', 'pdf', 'print'],
+                paging: true,
+                searching: true,
+                ordering: true,
+                order: [[0, 'asc']],
+                pageLength: 25
+            });
+
+            function updateChart() {
+                var data = table.rows({ filter: 'applied' }).data().toArray();
+                data.sort((a, b) => parseInt(a[0]) - parseInt(b[0]));
+
+                const labels = data.map(r => r[1]);
+                const iif1 = data.map(r => parseInt(r[2]));
+                const iif2 = data.map(r => parseInt(r[3]));
+                const iif3 = data.map(r => parseInt(r[4]));
+                const iif4 = data.map(r => parseInt(r[5]));
+                const iif5 = data.map(r => parseInt(r[6]));
+
+                const chartData = {
+                    labels: labels,
+                    datasets: [
+                        { label: 'IIF1 FIR', data: iif1, backgroundColor: 'rgba(255, 99, 132, 0.6)' },
+                        { label: 'IIF2 Crime Details', data: iif2, backgroundColor: 'rgba(54, 162, 235, 0.6)' },
+                        { label: 'IIF3 Arrest', data: iif3, backgroundColor: 'rgba(255, 206, 86, 0.6)' },
+                        { label: 'IIF4 Seizure', data: iif4, backgroundColor: 'rgba(75, 192, 192, 0.6)' },
+                        { label: 'IIF5 Final Form', data: iif5, backgroundColor: 'rgba(153, 102, 255, 0.6)' }
+                    ]
+                };
+
+                if (window.nclChartInstance)
+                    window.nclChartInstance.destroy();
+
+                window.nclChartInstance = new Chart(document.getElementById('nclChart'), {
+                    type: 'bar',
+                    data: chartData,
+                    options: {
+                        responsive: true,
+                        plugins: { legend: { position: 'top' } },
+                        scales: { y: { beginAtZero: true } }
+                    }
+                });
+            }
+
+            updateChart();
+            table.on('search.dt', updateChart);
+        });
+    </script>
+}

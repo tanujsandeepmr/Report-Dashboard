@@ -1,0 +1,241 @@
+﻿@model List<ReportsApp.Models.PendingCaseDetailModel>
+
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+    string district = ViewBag.District;
+    string fromDate = ViewBag.FromDate;
+    string toDate = ViewBag.ToDate;
+}
+
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE TRACKER ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --royal-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --soft-gold: rgba(212, 175, 55, 0.12);
+        --table-border: #e2e8f0;
+        --hover-bg: rgba(30, 58, 138, 0.04);
+        --btn-muted: #475569; /* Polished Slate instead of basic gray */
+    }
+
+    body {
+        background-color: #f8fafc;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    /* Page Title Styling (Elite Gold Accent) */
+    .page-title {
+        color: var(--primary-blue);
+        font-weight: 800;
+        text-align: center;
+        margin: 35px 0;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        position: relative;
+        display: block;
+    }
+
+        .page-title::after {
+            content: "";
+            display: block;
+            width: 60px;
+            height: 4px;
+            background: var(--accent-gold);
+            margin: 10px auto;
+            border-radius: 10px;
+        }
+
+    /* Action Buttons Area */
+    .action-container {
+        padding: 0 20px;
+        margin-bottom: 25px;
+    }
+
+    /* Executive Back Button */
+    .btn-dashboard-back {
+        background: #ffffff !important;
+        color: var(--btn-muted) !important;
+        border: 1px solid #cbd5e1 !important;
+        padding: 10px 20px !important;
+        border-radius: 10px !important;
+        font-weight: 700 !important;
+        font-size: 13px !important;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        transition: all 0.3s ease;
+        box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+    }
+
+        .btn-dashboard-back:hover {
+            background: var(--primary-blue) !important;
+            color: var(--accent-gold) !important;
+            border-color: var(--accent-gold) !important;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 15px rgba(10, 37, 81, 0.15);
+        }
+
+    /* High-Contrast Tracker Table */
+    #detailsTable {
+        width: 100% !important;
+        background: white;
+        border-collapse: separate !important;
+        border-spacing: 0;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid var(--table-border) !important;
+        box-shadow: 0 15px 35px rgba(10, 37, 81, 0.08);
+    }
+
+        /* Midnight Header with Gold Inset */
+        #detailsTable thead th {
+            background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+            color: #ffffff !important;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 18px 10px !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            text-align: center;
+            vertical-align: middle;
+            box-shadow: inset 0 -2px 0 var(--accent-gold);
+        }
+
+        /* Cell Styling */
+        #detailsTable tbody td {
+            font-size: 13.5px;
+            color: #334155;
+            padding: 14px 10px !important;
+            border: 1px solid var(--table-border) !important;
+            text-align: center;
+            transition: all 0.2s;
+        }
+
+        #detailsTable tbody tr:hover td {
+            background-color: var(--hover-bg) !important;
+            color: var(--primary-blue);
+        }
+
+    /* Royal Blue DataTables Buttons */
+    .dt-buttons .dt-button {
+        background: var(--primary-blue) !important;
+        color: var(--accent-gold) !important;
+        border: 1px solid var(--accent-gold) !important;
+        padding: 8px 20px !important;
+        border-radius: 8px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 6px rgba(10, 37, 81, 0.1);
+        transition: all 0.3s ease;
+    }
+
+        .dt-buttons .dt-button:hover {
+            background: var(--royal-blue) !important;
+            color: #fff !important;
+            transform: translateY(-2px);
+        }
+
+    /* Search Box */
+    .dataTables_filter input {
+        border: 2px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 15px;
+        outline: none;
+        color: var(--primary-blue);
+        font-weight: 600;
+        transition: all 0.3s;
+    }
+
+        .dataTables_filter input:focus {
+            border-color: var(--accent-gold);
+            box-shadow: 0 0 0 4px var(--soft-gold);
+        }
+</style>
+
+<div class="container-fluid">
+    <h2 class="page-title">Pending Case Details - @district</h2>
+
+    <div class="action-container">
+        <a href="@Url.Action("Index", "PendingCases")" class="btn-dashboard-back shadow-sm">
+            <i class="bi bi-arrow-left-circle"></i> Back to Dashboard
+        </a>
+    </div>
+
+    <div class="mx-3">
+        @if (Model != null && Model.Any())
+        {
+            <table id="detailsTable" class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Police Station</th>
+                        <th>FIR Registration Number</th>
+                        <th>Section Code</th>
+                        <th>Registration Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="text-start fw-bold">@item.PS_NAME</td>
+                            <td class="text-primary fw-bold">@item.FIR_REG_NUM</td>
+                            <td>@item.SECTION_CD</td>
+                            <td>@item.REG_DT.ToString("dd-MM-yyyy")</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        }
+        else
+        {
+            <div class="alert alert-info text-center">No pending cases found for this selection.</div>
+        }
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.bootstrap5.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+
+<script>
+    $(document).ready(function () {
+        $('#detailsTable').DataTable({
+            // 'B' = Buttons, 'l' = Length, 'f' = Filter, 'r' = processing, 't' = table, 'i' = info, 'p' = pagination
+            dom: '<"d-flex justify-content-between align-items-center"Bf>rtip',
+            pageLength: 10,
+            buttons: [
+                {
+                    extend: 'excelHtml5',
+                    text: '<i class="bi bi-file-earmark-excel"></i> EXCEL',
+                    className: 'btn btn-success btn-sm mb-2'
+                },
+                {
+                    extend: 'pdfHtml5',
+                    text: '<i class="bi bi-file-earmark-pdf"></i> PDF',
+                    className: 'btn btn-danger btn-sm mb-2',
+                    orientation: 'landscape'
+                }
+            ],
+            language: {
+                search: "Search:",
+                paginate: {
+                    previous: "Previous",
+                    next: "Next"
+                }
+            }
+        });
+    });
+</script>

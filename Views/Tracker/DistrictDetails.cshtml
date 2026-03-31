@@ -1,0 +1,415 @@
+﻿@model List<ReportsApp.Models.Tracker>
+
+@{
+    Layout = "~/Views/Shared/_DashboardLayout.cshtml";
+
+    string district = ViewBag.District;
+    string actType = ViewBag.ActType;
+    string startDate = ViewBag.FIRFromDate;
+    string endDate = ViewBag.FIRToDate;
+}
+
+<div class="container-fluid py-4">
+    <h2 class="text-center fw-bold mb-4 text-primary">
+         Tracker Details - @district
+
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <a href="@Url.Action("Index", "Tracker")" class="btn btn-secondary shadow-sm">
+                <i class="bi bi-arrow-left-circle"></i> Back to Dashboard
+            </a>
+        </div>
+    </h2>
+
+    @if (Model != null && Model.Count > 0)
+    {
+        <div class="table-responsive shadow-sm rounded">
+            <table id="districtTable" class="table table-bordered table-striped table-hover text-center align-middle">
+                <thead class="table-dark text-uppercase">
+                    <tr>
+                        <th scope="col">Police Station</th>
+                        <th scope="col">Total FIRs</th>
+                        <th scope="col">FIRs Completed Investigation Timeline</th>
+                        <th scope="col">CS/FR Filed - Within Timeline</th>
+                        <th scope="col">CS/FR Filed - Beyond Timeline</th>
+                        <th scope="col">CS/FR - Pending</th>
+                        <th scope="col">FIRs Within Investigation Timeline</th>
+                        <th scope="col">CS/FR Filed - Within Timeline</th>
+                        <th scope="col">CS/FR Filed - Beyond Timeline</th>
+                        <th scope="col">CS/FR - Pending</th>
+                        <th scope="col">Total CS/FR Filed</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr class="align-middle">
+                            <td class="fw-semibold text-start">@item.PSName</td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "TotalFIR", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.TotalFIR
+                                </a>
+                            </td>
+
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "FIRCompletedTimeline", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.FIRCompletedTimeline
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "CSWithinTimeline", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.CSWithinTimeline
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "CSBeyondTimeline", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.CSBeyondTimeline
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "CSPending", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.CSPending
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "FIRWithinTimeline", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.FIRWithinTimeline
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "CSWithinTimeline2", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.CSWithinTimeline2
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "CSBeyondTimeline2", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.CSBeyondTimeline2
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "CSPending2", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.CSPending2
+                                </a>
+                            </td>
+
+                            <td>
+                                <a class="count-link" href="@Url.Action("BriefDetails", "Tracker", new { psCode = item.PSCode, column = "TotalCS", startDate = startDate, endDate = endDate, actType = actType })">
+                                    @item.TotalCS
+                                </a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-warning text-center fw-bold">
+            ⚠ No records found for @district between @startDate and @endDate.
+        </div>
+    }
+</div>
+
+<!-- Custom Styles -->
+<style>
+    /* ================= EXECUTIVE PREMIUM BLUE DISTRICT UI ================= */
+    :root {
+        --primary-blue: #0a2551;
+        --active-blue: #1e3a8a;
+        --accent-gold: #d4af37;
+        --soft-gold: rgba(212, 175, 55, 0.12);
+        --table-border: #e2e8f0;
+        --hover-bg: rgba(30, 58, 138, 0.05);
+    }
+
+    body {
+        background-color: #f8fafc;
+        font-family: 'Inter', 'Segoe UI', sans-serif;
+    }
+
+    /* Table High Visibility Styling (Premium Upgrade) */
+    #districtTable {
+        border-collapse: separate !important;
+        border-spacing: 0;
+        width: 100% !important;
+        border: 1px solid var(--table-border) !important;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 10px 30px rgba(10, 37, 81, 0.05);
+    }
+
+        /* Bold Header with Midnight Gradient & Gold Bottom Inset */
+        #districtTable thead th {
+            background: linear-gradient(180deg, #0a2551 0%, #1e3a8a 100%) !important;
+            color: #ffffff !important;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.8px;
+            padding: 16px 10px !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            vertical-align: middle;
+            text-align: center;
+            box-shadow: inset 0 -2px 0 var(--accent-gold);
+        }
+
+        /* Body Cells */
+        #districtTable tbody td {
+            font-size: 13.5px;
+            color: #334155;
+            padding: 14px 10px !important;
+            border: 1px solid var(--table-border) !important;
+            background-color: #ffffff;
+            transition: all 0.2s ease;
+        }
+
+        /* Subtle Zebra Striping (Blue Tint) */
+        #districtTable tbody tr:nth-of-type(even) td {
+            background-color: #fcfdfe;
+        }
+
+        /* Premium Hover Effect */
+        #districtTable tbody tr:hover td {
+            background-color: var(--hover-bg) !important;
+            color: var(--primary-blue);
+            font-weight: 500;
+        }
+
+        /* Link Styling (Gold Pill Style) */
+        #districtTable a.count-link {
+            color: var(--primary-blue);
+            font-weight: 800;
+            text-decoration: none;
+            padding: 4px 10px;
+            background: var(--soft-gold);
+            border-radius: 6px;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+            #districtTable a.count-link:hover {
+                background-color: var(--primary-blue);
+                color: var(--accent-gold) !important;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(10, 37, 81, 0.2);
+            }
+
+    /* DataTables Button Styling (Royal Blue & Gold) */
+    .dt-buttons {
+        margin-bottom: 20px;
+    }
+
+    .dt-button {
+        background: var(--primary-blue) !important;
+        color: var(--accent-gold) !important;
+        border: 1px solid var(--accent-gold) !important;
+        border-radius: 8px !important;
+        padding: 8px 20px !important;
+        font-size: 11px !important;
+        font-weight: 800 !important;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        box-shadow: 0 4px 6px rgba(10, 37, 81, 0.1);
+        transition: all 0.3s ease !important;
+    }
+
+        .dt-button:hover {
+            background: var(--active-blue) !important;
+            color: #ffffff !important;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(10, 37, 81, 0.2);
+        }
+
+    /* Search/Length Controls */
+    .dataTables_filter input {
+        border: 2px solid #e2e8f0 !important;
+        border-radius: 10px;
+        padding: 8px 15px;
+        outline: none;
+        font-weight: 600;
+        color: var(--primary-blue);
+        transition: all 0.3s ease;
+    }
+
+        .dataTables_filter input:focus {
+            border-color: var(--accent-gold) !important;
+            box-shadow: 0 0 0 4px var(--soft-gold);
+        }
+
+    /* Secondary Action Button (Reset/Back) */
+    .btn-secondary {
+        background-color: #ffffff !important;
+        border: 1px solid #cbd5e1 !important;
+        color: #64748b !important;
+        font-weight: 700;
+        padding: 10px 20px;
+        border-radius: 8px;
+        transition: all 0.3s ease;
+    }
+
+        .btn-secondary:hover {
+            background-color: #f1f5f9 !important;
+            color: var(--primary-blue) !important;
+            border-color: var(--primary-blue) !important;
+        }
+</style>
+<link href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" rel="stylesheet" />
+
+<script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/dataTables.buttons.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.4.1/js/buttons.html5.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.2.7/vfs_fonts.js"></script>
+<script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+<script>
+    var imagePaths = {
+        logo1: '/ImageFile/indian.jpg',
+        logo2: '/ImageFile/download (1).png'
+    };
+    var myImages = { logo1: '', logo2: '' };
+
+       function loadImages(paths, callback) {
+        let loaded = 0;
+        let keys = Object.keys(paths);
+
+        keys.forEach(function(key) {
+            let xhr = new XMLHttpRequest();
+            xhr.onload = function() {
+                if (xhr.status === 200) {
+                    let reader = new FileReader();
+                    reader.onloadend = function() {
+                        myImages[key] = reader.result;
+                        loaded++;
+                        if (loaded === keys.length && callback) callback();
+                    };
+                    reader.readAsDataURL(xhr.response);
+                } else {
+                    console.error("Failed to load image: " + key);
+                    myImages[key] = ""; // Set to empty string so it doesn't crash pdfMake
+                    loaded++;
+                    if (loaded === keys.length && callback) callback();
+                }
+            };
+            xhr.onerror = function() {
+                console.error("Network error while loading image: " + key);
+                loaded++;
+                if (loaded === keys.length && callback) callback();
+            };
+            xhr.open('GET', paths[key]);
+            xhr.responseType = 'blob';
+            xhr.send();
+        });
+    }
+
+    function getGeneratedDateTime() {
+        let now = new Date();
+        let d = now.getDate().toString().padStart(2, '0');
+        let m = (now.getMonth() + 1).toString().padStart(2, '0');
+        let y = now.getFullYear();
+        let h = now.getHours();
+        let min = now.getMinutes().toString().padStart(2, '0');
+        let ampm = h >= 12 ? 'pm' : 'am';
+        h = h % 12 || 12;
+        return `${d}-${m}-${y} ${h}:${min} ${ampm}`;
+    }
+    $(document).ready(function () {
+
+        
+        const fromDate = '@ViewBag.FIRFromDate';
+        const toDate = '@ViewBag.FIRToDate';
+
+        loadImages(imagePaths, function() {
+            var table = $('#districtTable').DataTable({
+                dom: 'Bfrtip',
+                pagingType: "simple_numbers",
+                buttons: [
+                    { extend: 'copyHtml5', title: 'DistrictWise Station Report' },
+                    { extend: 'excelHtml5', title: 'DistrictWise Station Report' },
+
+                    {
+                        extend: 'pdfHtml5',
+                        text: '<i class="bi bi-file-earmark-pdf"></i> PDF',
+                        className: 'btn btn-outline-danger btn-sm',
+                        orientation: 'landscape',
+                        pageSize: 'A4',
+                        title: '',
+                        filename: 'DistrictWise_Station_Report',
+                        exportOptions: { columns: ':visible', footer: true },
+
+                        customize: function (doc) {
+                            var generatedOn = getGeneratedDateTime();
+
+                            var headerContent = {
+                                columns: [
+                                    {
+                                        width: '30%',
+                                        stack: [
+                                            { image: myImages.logo1, width: 60, height: 40 },
+                                            { text: '\nFrom date: ' + fromDate + '\nTo date: ' + toDate, fontSize: 8, margin: [0,5,0,0] },
+                                            { text: 'Generated Date: ' + generatedOn, fontSize: 8 }
+                                        ]
+                                    },
+                                    {
+                                        width: '40%',
+                                        stack: [
+                                            { text: 'DISTRICT REPORT DASHBOARD', fontSize: 14, bold: true, alignment: 'center' }
+                                        ],
+                                        margin: [0,10,0,0]
+                                    },
+                                    {
+                                        width: '30%',
+                                        image: myImages.logo2,
+                                        width: 60,
+                                        height: 40,
+                                        alignment: 'right',
+                                        margin: [0,0,-80,0]
+                                    }
+                                ],
+                                margin: [0, 0, 0, 20]
+                            };
+
+                            doc.content.splice(0, 0, headerContent);
+                            doc.defaultStyle.fontSize = 8;
+
+                            var tableNode = doc.content.find(c => c.table);
+                            if (tableNode) {
+                                tableNode.table.body[0].forEach(cell => {
+                                    cell.fontSize = 7;
+                                    cell.alignment = 'center';
+                                    cell.bold = true;
+                                });
+
+                                tableNode.table.widths = Array(tableNode.table.body[0].length).fill('*');
+
+                                tableNode.layout = {
+                                    hLineWidth: () => 0.5,
+                                    vLineWidth: () => 0.5,
+                                    hLineColor: () => '#aaa',
+                                    vLineColor: () => '#aaa',
+                                    paddingLeft: () => 4,
+                                    paddingRight: () => 4
+                                };
+                            }
+                        }
+                    }
+                ]
+            });
+            table.buttons().container().find('button').addClass('me-2');
+        }); 
+    });
+</script>
+
+
